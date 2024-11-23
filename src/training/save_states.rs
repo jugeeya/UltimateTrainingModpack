@@ -197,10 +197,11 @@ pub unsafe fn get_state_pokemon(
 ) -> u32 {
     let pokemon_module_accessor = ptrainer::get_pokemon_module_accessor(ptrainer_module_accessor);
     let cpu_module_accessor = get_module_accessor(FighterId::CPU);
+    let slot_to_load = read(&SLOT_TO_LOAD);
     let fighter_kind = if !ptr::eq(pokemon_module_accessor, cpu_module_accessor) {
-        save_state_player(SLOT_TO_LOAD).fighter_kind
+        save_state_player(slot_to_load).fighter_kind
     } else {
-        save_state_cpu(SLOT_TO_LOAD).fighter_kind
+        save_state_cpu(slot_to_load).fighter_kind
     };
     (fighter_kind - *FIGHTER_KIND_PZENIGAME) as u32
 }
@@ -209,19 +210,21 @@ pub unsafe fn get_charge_state(
     module_accessor: *mut app::BattleObjectModuleAccessor,
 ) -> ChargeState {
     let cpu_module_accessor = get_module_accessor(FighterId::CPU);
+    let slot_to_load = read(&SLOT_TO_LOAD);
     if !ptr::eq(module_accessor, cpu_module_accessor) {
-        save_state_player(SLOT_TO_LOAD).charge
+        save_state_player(slot_to_load).charge
     } else {
-        save_state_cpu(SLOT_TO_LOAD).charge
+        save_state_cpu(slot_to_load).charge
     }
 }
 
 pub unsafe fn end_copy_ability(module_accessor: *mut app::BattleObjectModuleAccessor) {
     let cpu_module_accessor = get_module_accessor(FighterId::CPU);
-    let save_state = if !ptr::eq(module_accessor, cpu_module_accessor) {
-        save_state_player(SLOT_TO_LOAD)
+    let slot_to_load = read(&SLOT_TO_LOAD);
+    let save_state: &mut SavedState = if !ptr::eq(module_accessor, cpu_module_accessor) {
+        save_state_player(slot_to_load)
     } else {
-        save_state_cpu(SLOT_TO_LOAD)
+        save_state_cpu(slot_to_load)
     };
     if save_state.state == WaitForCopyAbility {
         save_state.state = ApplyBuff;
@@ -230,30 +233,39 @@ pub unsafe fn end_copy_ability(module_accessor: *mut app::BattleObjectModuleAcce
 
 // MIRROR_STATE == 1 -> Do not mirror
 // MIRROR_STATE == -1 -> Do Mirror
-static mut MIRROR_STATE: f32 = 1.0;
+static MIRROR_STATE: RwLock<f32> = RwLock::new(1.0);
 
-static mut SLOT_TO_LOAD: usize = 0;
+static SLOT_TO_LOAD: RwLock<usize> = RwLock::new(0);
 
 unsafe fn roll_slot_to_load() {
-    SLOT_TO_LOAD = MENU.save_slot_to_load.get_random().into_idx().unwrap_or(0);
+    assign(
+        &SLOT_TO_LOAD,
+        read(&MENU)
+            .save_slot_to_load
+            .get_random()
+            .into_idx()
+            .unwrap_or(0),
+    );
 }
 
 pub unsafe fn is_killing() -> bool {
-    (save_state_player(SLOT_TO_LOAD).state == KillPlayer
-        || save_state_player(SLOT_TO_LOAD).state == WaitForAlive)
-        || (save_state_cpu(SLOT_TO_LOAD).state == KillPlayer
-            || save_state_cpu(SLOT_TO_LOAD).state == WaitForAlive)
+    let slot_to_load = read(&SLOT_TO_LOAD);
+    (save_state_player(slot_to_load).state == KillPlayer
+        || save_state_player(slot_to_load).state == WaitForAlive)
+        || (save_state_cpu(slot_to_load).state == KillPlayer
+            || save_state_cpu(slot_to_load).state == WaitForAlive)
 }
 
 pub unsafe fn is_loading() -> bool {
-    save_state_player(SLOT_TO_LOAD).state != NoAction
-        || save_state_cpu(SLOT_TO_LOAD).state != NoAction
+    let slot_to_load = read(&SLOT_TO_LOAD);
+    save_state_player(slot_to_load).state != NoAction
+        || save_state_cpu(slot_to_load).state != NoAction
 }
 
 pub unsafe fn should_mirror() -> f32 {
     match read(&MENU).save_state_mirroring {
         SaveStateMirroring::NONE => 1.0,
-        SaveStateMirroring::ALTERNATE => -1.0 * MIRROR_STATE,
+        SaveStateMirroring::ALTERNATE => -1.0 * read(&MIRROR_STATE),
         SaveStateMirroring::RANDOM => ([-1.0, 1.0])[get_random_int(2) as usize],
         _ => panic!(
             "Invalid value in should_mirror: {}",
@@ -416,7 +428,7 @@ pub unsafe fn load_save_state_condition(module_accessor: &mut app::BattleObjectM
     // Instead, this function starts the "load" by setting the "state" field for SLOT_TO_LOAD
 
     // Don't load save states if the user has it disabled
-    if MENU.save_state_enable == OnOff::OFF {
+    if read(&MENU).save_state_enable == OnOff::OFF {
         return;
     }
 
@@ -432,16 +444,17 @@ pub unsafe fn load_save_state_condition(module_accessor: &mut app::BattleObjectM
     }
 
     // Check conditions
-    let autoload_reset = MENU.save_state_autoload == OnOff::ON
-        && is_dead(module_accessor);
+    let autoload_reset = read(&MENU).save_state_autoload == OnOff::ON && is_dead(module_accessor);
     let triggered_reset = button_config::combo_passes(button_config::ButtonCombo::LoadState)
         && !is_operation_cpu(module_accessor)
         && !fighter_is_nana;
     if autoload_reset || triggered_reset {
         roll_slot_to_load();
-        save_state_player(SLOT_TO_LOAD).state = SaveState::Load;
-        save_state_cpu(SLOT_TO_LOAD).state = SaveState::Load;
-        MIRROR_STATE = should_mirror();
+        let slot_to_load = read(&SLOT_TO_LOAD);
+        save_state_player(slot_to_load).state = SaveState::Load;
+        save_state_cpu(slot_to_load).state = SaveState::Load;
+        let should_mirror = should_mirror();
+        assign(&MIRROR_STATE, should_mirror);
         input_record::stop_playback();
     }
 }
@@ -450,10 +463,11 @@ pub unsafe fn load_save_state(module_accessor: &mut app::BattleObjectModuleAcces
     let status = StatusModule::status_kind(module_accessor);
     let is_cpu = WorkModule::get_int(module_accessor, *FIGHTER_INSTANCE_WORK_ID_INT_ENTRY_ID)
         == FighterId::CPU as i32;
+    let slot_to_load = read(&SLOT_TO_LOAD);
     let save_state = if is_cpu {
-        save_state_cpu(SLOT_TO_LOAD)
+        save_state_cpu(slot_to_load)
     } else {
-        save_state_player(SLOT_TO_LOAD)
+        save_state_player(slot_to_load)
     };
 
     let fighter_kind = app::utility::get_kind(module_accessor);
@@ -520,9 +534,10 @@ pub unsafe fn load_save_state(module_accessor: &mut app::BattleObjectModuleAcces
             ControlModule::stop_rumble(module_accessor, false);
             KineticModule::clear_speed_all(module_accessor);
 
-            let mut pos = if MIRROR_STATE == -1.0 {
+            let mirror_state = read(&MIRROR_STATE);
+            let mut pos = if mirror_state == -1.0 {
                 Vector3f {
-                    x: MIRROR_STATE * (save_state.x - get_stage_offset(stage_id())),
+                    x: mirror_state * (save_state.x - get_stage_offset(stage_id())),
                     y: save_state.y,
                     z: 0.0,
                 }
@@ -536,7 +551,7 @@ pub unsafe fn load_save_state(module_accessor: &mut app::BattleObjectModuleAcces
 
             // Adjust fighter y position if they won't grab ledge when they should
             adjust_ledge_pos(&mut pos, save_state.fighter_kind, save_state.situation_kind);
-            let lr = MIRROR_STATE * save_state.lr;
+            let lr = mirror_state * save_state.lr;
             PostureModule::set_pos(module_accessor, &pos);
             PostureModule::set_lr(module_accessor, lr);
             reset::on_reset();
@@ -597,16 +612,19 @@ pub unsafe fn load_save_state(module_accessor: &mut app::BattleObjectModuleAcces
 
             // TODO!(Do we want to move these into "finalize"?)
             // TODO!(Seems weird to put them in the positioning code)
-            if MENU.record_trigger.contains(&RecordTrigger::SAVESTATE) {
+            if read(&MENU)
+                .record_trigger
+                .contains(&RecordTrigger::SAVESTATE)
+            {
                 // if we're recording on state load, record
                 input_record::lockout_record();
-            } else if MENU.save_state_playback.get_random() != PlaybackSlot::empty()
+            } else if read(&MENU).save_state_playback.get_random() != PlaybackSlot::empty()
                 && save_state.situation_kind != SITUATION_KIND_CLIFF
             {
                 // otherwise, begin input recording playback if selected
                 // for ledge, don't do this - if you want playback on a ledge, you have to set it as a ledge option,
                 // otherwise there too many edge cases here
-                input_record::playback(MENU.save_state_playback.get_random().into_idx());
+                input_record::playback(read(&MENU).save_state_playback.get_random().into_idx());
             }
         }
         SaveState::WaitForCopyAbility => {
@@ -706,8 +724,8 @@ pub unsafe fn load_save_state(module_accessor: &mut app::BattleObjectModuleAcces
         }
         SaveState::ApplyItem => {
             // Set to held item
-            if !is_cpu && !fighter_is_nana && MENU.character_item != CharacterItem::NONE {
-                apply_item(MENU.character_item);
+            if !is_cpu && !fighter_is_nana && read(&MENU).character_item != CharacterItem::NONE {
+                apply_item(read(&MENU).character_item);
             }
             save_state.state = Finalize;
         }
@@ -773,13 +791,14 @@ pub unsafe fn create_save_state_condition() -> bool {
 }
 
 pub unsafe fn create_save_state() {
-    notifications::clear_notifications("Save State");
+    let save_slot_to_save = read(&MENU).save_slot_to_save;
+    notifications::clear_notification("Save State");
     notifications::notification(
         "Save State".to_string(),
-        format!("Saved Slot {}", MENU.save_slot_to_save),
+        format!("Saved Slot {}", save_slot_to_save),
         120,
     );
-    let slot_to_save = MENU.save_slot_to_save.into_idx().unwrap_or(0);
+    let slot_to_save = save_slot_to_save.into_idx().unwrap_or(0);
     info!("Saving save state slot {}...", slot_to_save + 1);
     for (save_state, module_accessor) in [
         (
