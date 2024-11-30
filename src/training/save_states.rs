@@ -317,6 +317,14 @@ unsafe fn process_load_save_state(module_accessor: &mut app::BattleObjectModuleA
             next_loading_state(is_cpu);
         }
         ApplyCharge => {
+            let fighter_kind = app::utility::get_kind(module_accessor);
+            if save_state.fighter_kind == fighter_kind {
+                charge::handle_charge(module_accessor, fighter_kind, save_state.charge);
+            }
+
+            save_state.steve_state.map(|steve_state| {
+                steve::load_steve_state(module_accessor, steve_state);
+            });
             next_loading_state(is_cpu);
         }
         ApplyItem => {
