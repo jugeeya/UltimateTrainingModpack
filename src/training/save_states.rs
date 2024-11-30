@@ -6,7 +6,7 @@ use smash::{app, hash40};
 
 use crate::button_config;
 use crate::common::{get_module_accessor, is_dead, is_operation_cpu};
-use crate::training::character_specific::ice_climbers::{is_nana, is_popo};
+use crate::training::character_specific::ice_climbers;
 use crate::training::character_specific::steve::{self, SteveState};
 use crate::training::charge::{self, ChargeState};
 use crate::training::input_record;
@@ -174,22 +174,11 @@ pub unsafe fn once_per_frame_per_fighter(module_accessor: &mut app::BattleObject
 }
 
 unsafe fn process_load_save_state(module_accessor: &mut app::BattleObjectModuleAccessor) {
-    if is_nana(module_accessor) {
+    if ice_climbers::is_nana(module_accessor) {
         return;
     };
     let is_cpu = is_operation_cpu(module_accessor);
-    let is_popo = is_popo(module_accessor);
-    let nana_boma_opt = {
-        if is_popo {
-            let nana_boid = WorkModule::get_int(
-                module_accessor,
-                *FIGHTER_POPO_INSTANCE_WORK_ID_INT_PARTNER_OBJECT_ID,
-            );
-            sv_battle_object::module_accessor(nana_boid as u32).as_mut()
-        } else {
-            None
-        }
-    };
+    let nana_boma_opt = ice_climbers::try_get_nana_boma(module_accessor);
     let slot_to_load = read(&SLOT_TO_LOAD);
     let save_state = if is_cpu {
         read(&SAVE_STATE_SLOTS).cpu[slot_to_load]
@@ -215,10 +204,7 @@ unsafe fn process_load_save_state(module_accessor: &mut app::BattleObjectModuleA
         KillPlayer => {
             if !is_dead(module_accessor) {
                 StatusModule::change_status_force(module_accessor, *FIGHTER_STATUS_KIND_DEAD, true);
-                if let Some(nana) = nana_boma_opt {
-                    // TODO!("Do we need this? Nana might die when popo does...")
-                    StatusModule::change_status_force(nana, *FIGHTER_STATUS_KIND_DEAD, true);
-                }
+                // Don't need to kill nana here, she dies when popo dies
             } else {
                 next_loading_state(is_cpu);
             }
@@ -226,7 +212,7 @@ unsafe fn process_load_save_state(module_accessor: &mut app::BattleObjectModuleA
         WaitForAlive => {
             if let Some(nana_boma) = nana_boma_opt {
                 // Wait for both icies to become alive
-                if !is_dead(module_accessor) && !is_dead(nana_boma) {
+                if !is_dead(module_accessor) && !is_dead(nana_boma.as_mut().unwrap()) {
                     next_loading_state(is_cpu);
                 }
             } else {
@@ -264,9 +250,9 @@ unsafe fn process_load_save_state(module_accessor: &mut app::BattleObjectModuleA
             PostureModule::set_lr(module_accessor, lr);
             correct_status(module_accessor, save_state.situation_kind);
             if let Some(nana_boma) = nana_boma_opt {
-                PostureModule::set_pos(nana_boma, &pos);
-                PostureModule::set_lr(nana_boma, lr);
-                correct_status(nana_boma, save_state.situation_kind);
+                PostureModule::set_pos(nana_boma.as_mut().unwrap(), &pos);
+                PostureModule::set_lr(nana_boma.as_mut().unwrap(), lr);
+                correct_status(nana_boma.as_mut().unwrap(), save_state.situation_kind);
             }
             next_loading_state(is_cpu);
         }
@@ -298,7 +284,7 @@ unsafe fn process_load_save_state(module_accessor: &mut app::BattleObjectModuleA
 
 fn should_begin_load(module_accessor: &mut app::BattleObjectModuleAccessor) -> bool {
     read(&MENU).save_state_enable == OnOff::ON
-        && !is_nana(module_accessor)
+        && !ice_climbers::is_nana(module_accessor)
         && read(&LOADING_STATE_PLAYER) == NoAction
         && read(&LOADING_STATE_CPU) == NoAction
         && ((
