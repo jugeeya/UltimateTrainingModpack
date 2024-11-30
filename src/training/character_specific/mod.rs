@@ -1,6 +1,7 @@
 use smash::app::{self};
 
 mod bowser;
+pub mod ice_climbers;
 pub mod items;
 pub mod kirby;
 pub mod pikmin;

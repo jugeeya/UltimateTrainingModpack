@@ -389,7 +389,7 @@ pub unsafe fn playback_ledge(slot: Option<usize>) {
     }
 }
 
-pub unsafe fn stop_playback() {
+pub fn stop_playback() {
     assign(&INPUT_RECORD, None);
     assign(&INPUT_RECORD_FRAME, 0);
     assign(&POSSESSION, Player);

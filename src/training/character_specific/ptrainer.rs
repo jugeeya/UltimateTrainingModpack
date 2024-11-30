@@ -148,7 +148,7 @@ unsafe fn handle_pokemon_decide(ctx: &mut InlineCtx) {
     let x20 = ctx.registers[20].x.as_mut();
     let fighter = *x20 as *mut u64 as *mut app::Fighter;
     let module_accessor = (*fighter).battle_object.module_accessor;
-    let pokemon_value = save_states::get_state_pokemon(module_accessor);
+    let pokemon_value = save_states::get_state_pokemon(module_accessor.as_mut().unwrap());
     if pokemon_value <= 2 {
         let w8 = ctx.registers[8].w.as_mut();
         *w8 = pokemon_value;

@@ -633,13 +633,13 @@ pub unsafe fn create_app<'a>() -> App<'a> {
     ));
     save_state_tab_submenus.push(SaveStateSlot::to_submenu(
         "Save State Slot",
-        "save_state_slot",
+        "save_slot_to_save",
         "Save and load states from different slots.",
         ToggleSingle,
     ));
     save_state_tab_submenus.push(SaveStateSlot::to_submenu(
         "Randomize Slots",
-        "randomize_slots",
+        "save_slot_to_load",
         "Slots to randomize when loading save state.",
         ToggleMultiple,
     ));

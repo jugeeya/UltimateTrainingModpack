@@ -455,7 +455,7 @@ unsafe fn set_fixed_camera_values() {
         camera_manager.fixed_camera_center = read(&DEFAULT_FIXED_CAM_CENTER);
     } else {
         // We're in CameraMode 4, which is Fixed, and we are hiding tech chases, so we want a better view of the stage
-        if let Some(camera_vector) = get_stage_camera_values(save_states::stage_id()) {
+        if let Some(camera_vector) = get_stage_camera_values(stage_id()) {
             camera_manager.fixed_camera_center = camera_vector;
         }
         // Otherwise, the stage doesn't have custom values for the fixed camera for tech chasing, so don't override it
