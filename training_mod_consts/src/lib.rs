@@ -653,7 +653,7 @@ pub unsafe fn create_app<'a>() -> App<'a> {
         "Buff Options",
         "buff_state",
         "Buff(s) to be applied to the respective fighters when loading a save state",
-        ToggleSingle,
+        ToggleMultiple, // TODO!("This needs to be updated to use a toggle_max of 1")
     ));
     let save_state_tab = Tab {
         id: "save_state",

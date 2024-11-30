@@ -6,6 +6,7 @@ use smash::{app, hash40};
 
 use crate::button_config;
 use crate::common::{get_module_accessor, is_dead, is_operation_cpu};
+use crate::training::buff;
 use crate::training::character_specific::ice_climbers;
 use crate::training::character_specific::steve::{self, SteveState};
 use crate::training::charge::{self, ChargeState};
@@ -260,7 +261,18 @@ unsafe fn process_load_save_state(module_accessor: &mut app::BattleObjectModuleA
             next_loading_state(is_cpu);
         }
         ApplyBuff => {
-            next_loading_state(is_cpu);
+            if buff::is_buffable(module_accessor) {
+                if buff::handle_buffs(module_accessor) {
+                    // returns true when done buffing fighter
+                    buff::restart_buff(module_accessor);
+                    next_loading_state(is_cpu);
+                } else {
+                    // Still in the process of applying buffs
+                    // Don't move on to the next loading state
+                }
+            } else {
+                next_loading_state(is_cpu);
+            }
         }
         ApplyDamage => {
             next_loading_state(is_cpu);
