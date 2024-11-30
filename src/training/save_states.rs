@@ -10,12 +10,13 @@ use crate::training::character_specific::ice_climbers;
 use crate::training::character_specific::steve::{self, SteveState};
 use crate::training::charge::{self, ChargeState};
 use crate::training::input_record;
+use crate::training::items;
 use crate::training::reset;
 use crate::training::ui::notifications;
 use crate::{get_stage_offset, info, stage_id, warn, MENU};
 use training_mod_consts::{
-    get_random_float, get_random_int, FighterId, OnOff, SaveDamage, SaveStateMirroring,
-    SAVE_STATES_TOML_PATH,
+    get_random_float, get_random_int, CharacterItem, FighterId, OnOff, SaveDamage,
+    SaveStateMirroring, SAVE_STATES_TOML_PATH,
 };
 use training_mod_sync::*;
 
@@ -328,6 +329,10 @@ unsafe fn process_load_save_state(module_accessor: &mut app::BattleObjectModuleA
             next_loading_state(is_cpu);
         }
         ApplyItem => {
+            let item = read(&MENU).character_item;
+            if !is_cpu && item != CharacterItem::NONE {
+                items::apply_item(item);
+            }
             next_loading_state(is_cpu);
         }
         Finalize => {
