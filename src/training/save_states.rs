@@ -1,5 +1,4 @@
 use smash::app::lua_bind::*;
-use smash::app::sv_battle_object;
 use smash::lib::lua_const::*;
 use smash::phx::{Hash40, Vector3f};
 use smash::{app, hash40};
@@ -15,7 +14,8 @@ use crate::training::reset;
 use crate::training::ui::notifications;
 use crate::{get_stage_offset, info, stage_id, warn, MENU};
 use training_mod_consts::{
-    get_random_int, FighterId, OnOff, SaveStateMirroring, SAVE_STATES_TOML_PATH,
+    get_random_float, get_random_int, FighterId, OnOff, SaveDamage, SaveStateMirroring,
+    SAVE_STATES_TOML_PATH,
 };
 use training_mod_sync::*;
 
@@ -275,6 +275,45 @@ unsafe fn process_load_save_state(module_accessor: &mut app::BattleObjectModuleA
             }
         }
         ApplyDamage => {
+            if !is_cpu {
+                match read(&MENU).save_damage_player {
+                    SaveDamage::SAVED => {
+                        set_damage(module_accessor, save_state.percent);
+                    }
+                    SaveDamage::RANDOM => {
+                        // Gen random value
+                        let pct: f32 = get_random_float(
+                            read(&MENU).save_damage_limits_player.LOWER as f32,
+                            read(&MENU).save_damage_limits_player.UPPER as f32,
+                        );
+                        set_damage(module_accessor, pct);
+                    }
+                    SaveDamage::DEFAULT => {}
+                    _ => panic!(
+                        "Invalid value in save_states()::save_damage_player: {}",
+                        read(&MENU).save_damage_player
+                    ),
+                }
+            } else {
+                match read(&MENU).save_damage_cpu {
+                    SaveDamage::SAVED => {
+                        set_damage(module_accessor, save_state.percent);
+                    }
+                    SaveDamage::RANDOM => {
+                        // Gen random value
+                        let pct: f32 = get_random_float(
+                            read(&MENU).save_damage_limits_cpu.UPPER as f32,
+                            read(&MENU).save_damage_limits_cpu.LOWER as f32,
+                        );
+                        set_damage(module_accessor, pct);
+                    }
+                    SaveDamage::DEFAULT => {}
+                    _ => panic!(
+                        "Invalid value in save_states()::save_damage_cpu: {}",
+                        read(&MENU).save_damage_cpu
+                    ),
+                }
+            }
             next_loading_state(is_cpu);
         }
         ApplyCharge => {
@@ -502,4 +541,13 @@ unsafe fn correct_status(
         StatusModule::change_status_request(module_accessor, *FIGHTER_STATUS_KIND_FALL, false);
     } else {
     }
+}
+
+unsafe fn set_damage(module_accessor: &mut app::BattleObjectModuleAccessor, damage: f32) {
+    DamageModule::heal(
+        module_accessor,
+        -1.0 * DamageModule::damage(module_accessor, 0),
+        0,
+    );
+    DamageModule::add_damage(module_accessor, damage, 0);
 }
