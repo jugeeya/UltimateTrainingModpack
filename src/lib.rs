@@ -4,6 +4,7 @@
 #![feature(exclusive_range_pattern)]
 #![feature(c_variadic)]
 #![allow(stable_features)]
+#![feature(stmt_expr_attributes)]
 #![feature(pointer_byte_offsets)]
 #![allow(
     clippy::borrow_interior_mutable_const,
@@ -124,7 +125,7 @@ pub fn main() {
     if !is_emulator() {
         info!("Performing version check...");
         let _updater = std::thread::Builder::new()
-            .stack_size(0x20000)
+            .stack_size(0x80000)
             .spawn(move || {
                 release::perform_version_check();
             })
