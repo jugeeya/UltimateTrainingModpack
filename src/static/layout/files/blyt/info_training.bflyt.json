@@ -27786,82 +27786,173 @@
         "children": [
           {
             "Group": {
-              "name": "trans_grp"
+              "name": "trans_grp",
+              "members": [
+                "status_R_numbers",
+                "L_staying_help",
+                "L_staying_func",
+                "btn_finish",
+                "menu_L_mode"
+              ]
             }
           },
           {
             "Group": {
-              "name": "mode_grp"
+              "name": "mode_grp",
+              "members": [
+                "L_mode_main",
+                "L_mode_others",
+                "L_mode_items",
+                "bg_mode_main",
+                "bg_mode_others",
+                "bg_mode_items",
+                "pic_bg_mode_main_02"
+              ]
             }
           },
           {
             "Group": {
-              "name": "selector_menu"
+              "name": "selector_menu",
+              "members": [
+                "set_main_00",
+                "set_main_01",
+                "set_main_02",
+                "set_main_03",
+                "set_main_04",
+                "set_main_items",
+                "set_main_others",
+                "set_others_00",
+                "set_others_01",
+                "set_others_02",
+                "set_others_03",
+                "set_others_04",
+                "set_others_05",
+                "hit_finish",
+                "btn_menu_cursor"
+              ]
             }
           },
           {
             "Group": {
-              "name": "selector_finish"
+              "name": "selector_finish",
+              "members": [
+                "btn_finish",
+                "btn_finish_cursor"
+              ]
             }
           },
           {
             "Group": {
-              "name": "scroll_items"
+              "name": "scroll_items",
+              "members": [
+                "mask",
+                "scr_ctrl",
+                "scr_item",
+                "btn_items_cursor",
+                "scr_bg",
+                "scr_knob"
+              ]
             }
           },
           {
             "Group": {
-              "name": "selector_lr_main"
+              "name": "selector_lr_main",
+              "members": [
+                "set_parts_csr_l_main",
+                "set_parts_csr_r_main"
+              ]
             }
           },
           {
             "Group": {
-              "name": "selector_lr_others"
+              "name": "selector_lr_others",
+              "members": [
+                "set_parts_csr_l_others",
+                "set_parts_csr_r_others"
+              ]
             }
           },
           {
             "Group": {
-              "name": "numbers_grp"
+              "name": "numbers_grp",
+              "members": [
+                "numbers_02",
+                "numbers_01",
+                "numbers_00"
+              ]
             }
           },
           {
             "Group": {
-              "name": "keyhelp_grp"
+              "name": "keyhelp_grp",
+              "members": [
+                "btn_keyhelp_refresh",
+                "btn_keyhelp_camera",
+                "btn_keyhelp_skill"
+              ]
             }
           },
           {
             "Group": {
-              "name": "category_grp"
+              "name": "category_grp",
+              "members": [
+                "wnd_category"
+              ]
             }
           },
           {
             "Group": {
-              "name": "camera_grp"
+              "name": "camera_grp",
+              "members": [
+                "wnd_camera_info"
+              ]
             }
           },
           {
             "Group": {
-              "name": "speed_grp"
+              "name": "speed_grp",
+              "members": [
+                "pic_speed",
+                "pic_icn_speed",
+                "set_txt_speed"
+              ]
             }
           },
           {
             "Group": {
-              "name": "item_bg_grp"
+              "name": "item_bg_grp",
+              "members": [
+                "pic_bg_mode_items_00",
+                "pic_bg_mode_items_01",
+                "pic_bg_mode_items_03",
+                "set_rep_item_category",
+                "pic_bg_mode_items_02"
+              ]
             }
           },
           {
             "Group": {
-              "name": "hit_color_grp"
+              "name": "hit_color_grp",
+              "members": [
+                "set_txt_num_01"
+              ]
             }
           },
           {
             "Group": {
-              "name": "help_grp"
+              "name": "help_grp",
+              "members": [
+                "L_staying_help_01",
+                "L_staying_help_00"
+              ]
             }
           },
           {
             "Group": {
-              "name": "speed_stat_grp"
+              "name": "speed_stat_grp",
+              "members": [
+                "set_txt_speed"
+              ]
             }
           }
         ]

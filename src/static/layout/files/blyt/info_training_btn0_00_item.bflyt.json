@@ -2296,27 +2296,51 @@
         "children": [
           {
             "Group": {
-              "name": "btn_grp"
+              "name": "btn_grp",
+              "members": [
+                "anim_BTN_105_00"
+              ]
             }
           },
           {
             "Group": {
-              "name": "btn_select_grp"
+              "name": "btn_select_grp",
+              "members": [
+                "btn_bg",
+                "icn_bg_main",
+                "icn_bg_others",
+                "set_txt_title",
+                "set_txt_val",
+                "set_txt_val_old"
+              ]
             }
           },
           {
             "Group": {
-              "name": "btn_blink_grp"
+              "name": "btn_blink_grp",
+              "members": [
+                "bg_00",
+                "bg_01",
+                "icntxt"
+              ]
             }
           },
           {
             "Group": {
-              "name": "txt_move_anim"
+              "name": "txt_move_anim",
+              "members": [
+                "txt_pos_anim",
+                "txt_pos_anim_old"
+              ]
             }
           },
           {
             "Group": {
-              "name": "color_grp"
+              "name": "color_grp",
+              "members": [
+                "icn_bg_main",
+                "icn_bg_others"
+              ]
             }
           }
         ]

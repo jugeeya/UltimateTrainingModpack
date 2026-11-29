@@ -1,0 +1,57 @@
+{
+    "schema_version": 1,
+    "upsert": [
+        {
+            "archive_path": "blyt/info_training_btn0_00_item.bflyt",
+            "kind": "bflyt-json",
+            "source": "files/blyt/info_training_btn0_00_item.bflyt.json"
+        },
+        {
+            "archive_path": "blyt/training_mod_menu_button_row.bflyt",
+            "kind": "bflyt-json",
+            "source": "files/blyt/training_mod_menu_button_row.bflyt.json"
+        },
+        {
+            "archive_path": "blyt/info_training.bflyt",
+            "kind": "bflyt-json",
+            "source": "files/blyt/info_training.bflyt.json"
+        },
+        {
+            "archive_path": "blyt/training_mod_input_log.bflyt",
+            "kind": "bflyt-json",
+            "source": "files/blyt/training_mod_input_log.bflyt.json"
+        },
+        {
+            "archive_path": "blyt/training_mod_menu_button.bflyt",
+            "kind": "bflyt-json",
+            "source": "files/blyt/training_mod_menu_button.bflyt.json"
+        },
+        {
+            "archive_path": "blyt/com_btn_keyhelp_00.bflyt",
+            "kind": "bflyt-json",
+            "source": "files/blyt/com_btn_keyhelp_00.bflyt.json"
+        },
+        {
+            "archive_path": "blyt/training_mod_menu_slider.bflyt",
+            "kind": "bflyt-json",
+            "source": "files/blyt/training_mod_menu_slider.bflyt.json"
+        },
+        {
+            "archive_path": "blyt/info_training_btn0_01_itembtn.bflyt",
+            "kind": "bflyt-json",
+            "source": "files/blyt/info_training_btn0_01_itembtn.bflyt.json"
+        },
+        {
+            "archive_path": "blyt/training_mod_input_icon.bflyt",
+            "kind": "bflyt-json",
+            "source": "files/blyt/training_mod_input_icon.bflyt.json"
+        }
+    ],
+    "patch": [
+        {
+            "archive_path": "timg/__Combined.bntx",
+            "kind": "bntx",
+            "source": "files/timg/__Combined.bntx"
+        }
+    ]
+}

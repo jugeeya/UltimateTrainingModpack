@@ -3,9 +3,9 @@ use std::{env, error::Error, fs, path::PathBuf};
 use smush_ui::patch::{patch_archive, PatchArcOptions};
 
 fn main() -> Result<(), Box<dyn Error>> {
-    const BASE: &str = "src/static/layout_original.arc";
-    const PATCH: &str = "src/static/layout_source";
-    const OUTPUT: &str = "src/static/layout.arc";
+    const BASE: &str = "src/static/layout/layout_original.arc";
+    const PATCH: &str = "src/static/layout";
+    const OUTPUT: &str = "src/static/layout/layout.arc";
 
     println!("cargo:rerun-if-changed={BASE}");
     println!("cargo:rerun-if-changed={PATCH}");

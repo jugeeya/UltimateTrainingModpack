@@ -1182,12 +1182,18 @@
         "children": [
           {
             "Group": {
-              "name": "btn_grp"
+              "name": "btn_grp",
+              "members": [
+                "anim_BTN_105_00"
+              ]
             }
           },
           {
             "Group": {
-              "name": "btn_select_grp"
+              "name": "btn_select_grp",
+              "members": [
+                "set_txt_title"
+              ]
             }
           }
         ]

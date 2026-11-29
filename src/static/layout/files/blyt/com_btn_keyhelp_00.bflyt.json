@@ -769,17 +769,28 @@
         "children": [
           {
             "Group": {
-              "name": "all"
+              "name": "all",
+              "members": [
+                "txt_position"
+              ]
             }
           },
           {
             "Group": {
-              "name": "hit_txt"
+              "name": "hit_txt",
+              "members": [
+                "set_txt_icon",
+                "set_txt_help",
+                "bg"
+              ]
             }
           },
           {
             "Group": {
-              "name": "disable"
+              "name": "disable",
+              "members": [
+                "all"
+              ]
             }
           }
         ]
