@@ -44,7 +44,7 @@ zip = { version = "0.6", default-features = false, features = ["deflate"] }
 anyhow = "1.0.72"
 
 [build-dependencies]
-smush-ui = { git = "https://github.com/asimon-1/smush-ui.git", rev = "497234ee9b2340c33af9e1f5be276f2f209a00db" }
+smush-ui = { git = "https://github.com/asimon-1/smush-ui.git", rev = "f0092b90d06c6cbe241ef88a372cb33d49e63ae7" }
 
 [patch.crates-io]
 native-tls = { git = "https://github.com/skyline-rs/rust-native-tls", branch = "switch" }

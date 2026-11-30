@@ -1,0 +1,2501 @@
+{
+  "schema_version": 1,
+  "append": [
+    {
+      "path": "/sections/2/TextureList/filenames",
+      "values": [
+        "hud"
+      ]
+    },
+    {
+      "path": "/sections/4/Material/materials",
+      "values": [
+        {
+          "alpha_compare": null,
+          "alpha_interpolation": false,
+          "black_color": {
+            "alpha": 0,
+            "blue": 0,
+            "green": 0,
+            "red": 0
+          },
+          "blend_mode": null,
+          "font_shadow_parameter": null,
+          "indirect_texture_transform": null,
+          "name": "TrModDIsp0Base",
+          "projection_texture_parameters": [],
+          "reserved_flags": 0,
+          "separate_blend_logic_mode": null,
+          "tev_stages": [],
+          "texture_coordinate_generators": [
+            {
+              "matrix": 0,
+              "source": 0,
+              "unknown": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
+            },
+            {
+              "matrix": 0,
+              "source": 0,
+              "unknown": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
+            }
+          ],
+          "texture_only": false,
+          "texture_references": [
+            {
+              "filter_flags": {
+                "magnification": "Linear",
+                "minification": "Nearest"
+              },
+              "texture_index": 0,
+              "wrap_flags": {
+                "u": "Clamp",
+                "v": "Repeat"
+              }
+            },
+            {
+              "filter_flags": {
+                "magnification": "Nearest",
+                "minification": "Nearest"
+              },
+              "texture_index": 2,
+              "wrap_flags": {
+                "u": "Clamp",
+                "v": "Clamp"
+              }
+            }
+          ],
+          "texture_transforms": [
+            {
+              "rotation": 0.0,
+              "scale": {
+                "x": 1.0,
+                "y": 1.0
+              },
+              "translation": {
+                "x": 0.0,
+                "y": 0.0
+              }
+            },
+            {
+              "rotation": 90.0,
+              "scale": {
+                "x": 1.0,
+                "y": 1.0
+              },
+              "translation": {
+                "x": -0.019999999552965164,
+                "y": 0.0
+              }
+            },
+            {
+              "rotation": 0.0,
+              "scale": {
+                "x": 1.0,
+                "y": 1.0
+              },
+              "translation": {
+                "x": 0.0,
+                "y": 0.0
+              }
+            }
+          ],
+          "unk1": null,
+          "unk2": false,
+          "unknown_header_value": 134480384,
+          "white_color": {
+            "alpha": 255,
+            "blue": 255,
+            "green": 255,
+            "red": 255
+          }
+        },
+        {
+          "alpha_compare": null,
+          "alpha_interpolation": false,
+          "black_color": {
+            "alpha": 0,
+            "blue": 0,
+            "green": 0,
+            "red": 0
+          },
+          "blend_mode": null,
+          "font_shadow_parameter": null,
+          "indirect_texture_transform": null,
+          "name": "TrModDisp0Header",
+          "projection_texture_parameters": [],
+          "reserved_flags": 0,
+          "separate_blend_logic_mode": null,
+          "tev_stages": [],
+          "texture_coordinate_generators": [],
+          "texture_only": false,
+          "texture_references": [],
+          "texture_transforms": [],
+          "unk1": null,
+          "unk2": false,
+          "unknown_header_value": 134480384,
+          "white_color": {
+            "alpha": 255,
+            "blue": 255,
+            "green": 255,
+            "red": 255
+          }
+        },
+        {
+          "alpha_compare": null,
+          "alpha_interpolation": false,
+          "black_color": {
+            "alpha": 0,
+            "blue": 0,
+            "green": 0,
+            "red": 0
+          },
+          "blend_mode": null,
+          "font_shadow_parameter": null,
+          "indirect_texture_transform": null,
+          "name": "TrModDisp0Txt",
+          "projection_texture_parameters": [],
+          "reserved_flags": 0,
+          "separate_blend_logic_mode": null,
+          "tev_stages": [],
+          "texture_coordinate_generators": [],
+          "texture_only": false,
+          "texture_references": [],
+          "texture_transforms": [],
+          "unk1": null,
+          "unk2": false,
+          "unknown_header_value": 134480384,
+          "white_color": {
+            "alpha": 255,
+            "blue": 255,
+            "green": 255,
+            "red": 255
+          }
+        },
+        {
+          "alpha_compare": null,
+          "alpha_interpolation": false,
+          "black_color": {
+            "alpha": 0,
+            "blue": 0,
+            "green": 0,
+            "red": 0
+          },
+          "blend_mode": null,
+          "font_shadow_parameter": null,
+          "indirect_texture_transform": null,
+          "name": "FooterTxt",
+          "projection_texture_parameters": [],
+          "reserved_flags": 0,
+          "separate_blend_logic_mode": null,
+          "tev_stages": [],
+          "texture_coordinate_generators": [],
+          "texture_only": false,
+          "texture_references": [],
+          "texture_transforms": [],
+          "unk1": null,
+          "unk2": false,
+          "unknown_header_value": 134480384,
+          "white_color": {
+            "alpha": 255,
+            "blue": 255,
+            "green": 255,
+            "red": 255
+          }
+        }
+      ]
+    }
+  ],
+  "pane_additions": [
+    {
+      "parent": "RootPane",
+      "before": "status_R",
+      "value": {
+        "Pane": {
+          "children": [
+            {
+              "Pane": {
+                "children": [
+                  {
+                    "Parts": {
+                      "data": {
+                        "part_name": "training_mod_menu_button_row"
+                      },
+                      "magnify": {
+                        "x": 1.0,
+                        "y": 1.0
+                      },
+                      "pane": {
+                        "alpha": 255,
+                        "flags": {
+                          "is_visible": true,
+                          "transmits_alpha_to_children": true
+                        },
+                        "name": "TrModMenuButtonRow0",
+                        "origin": {
+                          "parent_x": "Center",
+                          "parent_y": "Center",
+                          "x": "Center",
+                          "y": "Center"
+                        },
+                        "part_scaling": {
+                          "unk1": false,
+                          "unk2": false,
+                          "unk3": false
+                        },
+                        "position": {
+                          "x": 0.0,
+                          "y": 0.0,
+                          "z": 0.0
+                        },
+                        "rotation": {
+                          "x": 0.0,
+                          "y": 0.0,
+                          "z": 0.0
+                        },
+                        "scale": {
+                          "x": 1.0,
+                          "y": 1.0
+                        },
+                        "size": {
+                          "x": 30.0,
+                          "y": 40.0
+                        },
+                        "user_name": ""
+                      },
+                      "properties": []
+                    }
+                  },
+                  {
+                    "Parts": {
+                      "data": {
+                        "part_name": "training_mod_menu_button_row"
+                      },
+                      "magnify": {
+                        "x": 1.0,
+                        "y": 1.0
+                      },
+                      "pane": {
+                        "alpha": 255,
+                        "flags": {
+                          "is_visible": true,
+                          "transmits_alpha_to_children": true
+                        },
+                        "name": "TrModMenuButtonRow1",
+                        "origin": {
+                          "parent_x": "Center",
+                          "parent_y": "Center",
+                          "x": "Center",
+                          "y": "Center"
+                        },
+                        "part_scaling": {
+                          "unk1": false,
+                          "unk2": false,
+                          "unk3": false
+                        },
+                        "position": {
+                          "x": 0.0,
+                          "y": -105.0,
+                          "z": 0.0
+                        },
+                        "rotation": {
+                          "x": 0.0,
+                          "y": 0.0,
+                          "z": 0.0
+                        },
+                        "scale": {
+                          "x": 1.0,
+                          "y": 1.0
+                        },
+                        "size": {
+                          "x": 30.0,
+                          "y": 40.0
+                        },
+                        "user_name": ""
+                      },
+                      "properties": []
+                    }
+                  },
+                  {
+                    "Parts": {
+                      "data": {
+                        "part_name": "training_mod_menu_button_row"
+                      },
+                      "magnify": {
+                        "x": 1.0,
+                        "y": 1.0
+                      },
+                      "pane": {
+                        "alpha": 255,
+                        "flags": {
+                          "is_visible": true,
+                          "transmits_alpha_to_children": true
+                        },
+                        "name": "TrModMenuButtonRow2",
+                        "origin": {
+                          "parent_x": "Center",
+                          "parent_y": "Center",
+                          "x": "Center",
+                          "y": "Center"
+                        },
+                        "part_scaling": {
+                          "unk1": false,
+                          "unk2": false,
+                          "unk3": false
+                        },
+                        "position": {
+                          "x": 0.0,
+                          "y": -210.0,
+                          "z": 0.0
+                        },
+                        "rotation": {
+                          "x": 0.0,
+                          "y": 0.0,
+                          "z": 0.0
+                        },
+                        "scale": {
+                          "x": 1.0,
+                          "y": 1.0
+                        },
+                        "size": {
+                          "x": 30.0,
+                          "y": 40.0
+                        },
+                        "user_name": ""
+                      },
+                      "properties": []
+                    }
+                  },
+                  {
+                    "Parts": {
+                      "data": {
+                        "part_name": "training_mod_menu_button_row"
+                      },
+                      "magnify": {
+                        "x": 1.0,
+                        "y": 1.0
+                      },
+                      "pane": {
+                        "alpha": 255,
+                        "flags": {
+                          "is_visible": true,
+                          "transmits_alpha_to_children": true
+                        },
+                        "name": "TrModMenuButtonRow3",
+                        "origin": {
+                          "parent_x": "Center",
+                          "parent_y": "Center",
+                          "x": "Center",
+                          "y": "Center"
+                        },
+                        "part_scaling": {
+                          "unk1": false,
+                          "unk2": false,
+                          "unk3": false
+                        },
+                        "position": {
+                          "x": 0.0,
+                          "y": -315.0,
+                          "z": 0.0
+                        },
+                        "rotation": {
+                          "x": 0.0,
+                          "y": 0.0,
+                          "z": 0.0
+                        },
+                        "scale": {
+                          "x": 1.0,
+                          "y": 1.0
+                        },
+                        "size": {
+                          "x": 30.0,
+                          "y": 40.0
+                        },
+                        "user_name": ""
+                      },
+                      "properties": []
+                    }
+                  },
+                  {
+                    "Parts": {
+                      "data": {
+                        "part_name": "training_mod_menu_button_row"
+                      },
+                      "magnify": {
+                        "x": 1.0,
+                        "y": 1.0
+                      },
+                      "pane": {
+                        "alpha": 255,
+                        "flags": {
+                          "is_visible": true,
+                          "transmits_alpha_to_children": true
+                        },
+                        "name": "TrModMenuButtonRow4",
+                        "origin": {
+                          "parent_x": "Center",
+                          "parent_y": "Center",
+                          "x": "Center",
+                          "y": "Center"
+                        },
+                        "part_scaling": {
+                          "unk1": false,
+                          "unk2": false,
+                          "unk3": false
+                        },
+                        "position": {
+                          "x": 0.0,
+                          "y": -420.0,
+                          "z": 0.0
+                        },
+                        "rotation": {
+                          "x": 0.0,
+                          "y": 0.0,
+                          "z": 0.0
+                        },
+                        "scale": {
+                          "x": 1.0,
+                          "y": 1.0
+                        },
+                        "size": {
+                          "x": 30.0,
+                          "y": 40.0
+                        },
+                        "user_name": ""
+                      },
+                      "properties": []
+                    }
+                  },
+                  {
+                    "Parts": {
+                      "data": {
+                        "part_name": "training_mod_menu_button_row"
+                      },
+                      "magnify": {
+                        "x": 1.0,
+                        "y": 1.0
+                      },
+                      "pane": {
+                        "alpha": 255,
+                        "flags": {
+                          "is_visible": true,
+                          "transmits_alpha_to_children": true
+                        },
+                        "name": "TrModMenuButtonRow5",
+                        "origin": {
+                          "parent_x": "Center",
+                          "parent_y": "Center",
+                          "x": "Center",
+                          "y": "Center"
+                        },
+                        "part_scaling": {
+                          "unk1": false,
+                          "unk2": false,
+                          "unk3": false
+                        },
+                        "position": {
+                          "x": 0.0,
+                          "y": -525.0,
+                          "z": 0.0
+                        },
+                        "rotation": {
+                          "x": 0.0,
+                          "y": 0.0,
+                          "z": 0.0
+                        },
+                        "scale": {
+                          "x": 1.0,
+                          "y": 1.0
+                        },
+                        "size": {
+                          "x": 30.0,
+                          "y": 40.0
+                        },
+                        "user_name": ""
+                      },
+                      "properties": []
+                    }
+                  },
+                  {
+                    "Parts": {
+                      "data": {
+                        "part_name": "training_mod_menu_button_row"
+                      },
+                      "magnify": {
+                        "x": 1.0,
+                        "y": 1.0
+                      },
+                      "pane": {
+                        "alpha": 255,
+                        "flags": {
+                          "is_visible": true,
+                          "transmits_alpha_to_children": true
+                        },
+                        "name": "TrModMenuButtonRow6",
+                        "origin": {
+                          "parent_x": "Center",
+                          "parent_y": "Center",
+                          "x": "Center",
+                          "y": "Center"
+                        },
+                        "part_scaling": {
+                          "unk1": false,
+                          "unk2": false,
+                          "unk3": false
+                        },
+                        "position": {
+                          "x": 0.0,
+                          "y": -630.0,
+                          "z": 0.0
+                        },
+                        "rotation": {
+                          "x": 0.0,
+                          "y": 0.0,
+                          "z": 0.0
+                        },
+                        "scale": {
+                          "x": 1.0,
+                          "y": 1.0
+                        },
+                        "size": {
+                          "x": 30.0,
+                          "y": 40.0
+                        },
+                        "user_name": ""
+                      },
+                      "properties": []
+                    }
+                  },
+                  {
+                    "Parts": {
+                      "data": {
+                        "part_name": "training_mod_menu_button_row"
+                      },
+                      "magnify": {
+                        "x": 1.0,
+                        "y": 1.0
+                      },
+                      "pane": {
+                        "alpha": 255,
+                        "flags": {
+                          "is_visible": true,
+                          "transmits_alpha_to_children": true
+                        },
+                        "name": "TrModMenuButtonRow7",
+                        "origin": {
+                          "parent_x": "Center",
+                          "parent_y": "Center",
+                          "x": "Center",
+                          "y": "Center"
+                        },
+                        "part_scaling": {
+                          "unk1": false,
+                          "unk2": false,
+                          "unk3": false
+                        },
+                        "position": {
+                          "x": 0.0,
+                          "y": -735.0,
+                          "z": 0.0
+                        },
+                        "rotation": {
+                          "x": 0.0,
+                          "y": 0.0,
+                          "z": 0.0
+                        },
+                        "scale": {
+                          "x": 1.0,
+                          "y": 1.0
+                        },
+                        "size": {
+                          "x": 30.0,
+                          "y": 40.0
+                        },
+                        "user_name": ""
+                      },
+                      "properties": []
+                    }
+                  }
+                ],
+                "pane": {
+                  "alpha": 255,
+                  "flags": {
+                    "is_visible": true,
+                    "transmits_alpha_to_children": true
+                  },
+                  "name": "TrModSelectors",
+                  "origin": {
+                    "parent_x": "Center",
+                    "parent_y": "Center",
+                    "x": "Center",
+                    "y": "Center"
+                  },
+                  "part_scaling": {
+                    "unk1": false,
+                    "unk2": false,
+                    "unk3": false
+                  },
+                  "position": {
+                    "x": -800.0,
+                    "y": 400.0,
+                    "z": 0.0
+                  },
+                  "rotation": {
+                    "x": 0.0,
+                    "y": 0.0,
+                    "z": 0.0
+                  },
+                  "scale": {
+                    "x": 1.0,
+                    "y": 1.0
+                  },
+                  "size": {
+                    "x": 30.0,
+                    "y": 40.0
+                  },
+                  "user_name": ""
+                }
+              }
+            },
+            {
+              "Parts": {
+                "data": {
+                  "part_name": "training_mod_menu_slider"
+                },
+                "magnify": {
+                  "x": 1.0,
+                  "y": 1.0
+                },
+                "pane": {
+                  "alpha": 255,
+                  "flags": {
+                    "is_visible": true,
+                    "transmits_alpha_to_children": true
+                  },
+                  "name": "TrModSlider",
+                  "origin": {
+                    "parent_x": "Center",
+                    "parent_y": "Center",
+                    "x": "Center",
+                    "y": "Center"
+                  },
+                  "part_scaling": {
+                    "unk1": false,
+                    "unk2": false,
+                    "unk3": false
+                  },
+                  "position": {
+                    "x": -500.0,
+                    "y": 205.0,
+                    "z": 0.0
+                  },
+                  "rotation": {
+                    "x": 0.0,
+                    "y": 0.0,
+                    "z": 0.0
+                  },
+                  "scale": {
+                    "x": 1.0,
+                    "y": 1.0
+                  },
+                  "size": {
+                    "x": 30.0,
+                    "y": 40.0
+                  },
+                  "user_name": ""
+                },
+                "properties": []
+              }
+            },
+            {
+              "Picture": {
+                "material": {
+                  "bottom_left_color": {
+                    "alpha": 242,
+                    "blue": 0,
+                    "green": 0,
+                    "red": 0
+                  },
+                  "bottom_right_color": {
+                    "alpha": 192,
+                    "blue": 0,
+                    "green": 0,
+                    "red": 0
+                  },
+                  "material_index": 15,
+                  "texture_coordinates": [
+                    [
+                      {
+                        "x": 0.0,
+                        "y": 0.0
+                      },
+                      {
+                        "x": 1.0,
+                        "y": 0.0
+                      },
+                      {
+                        "x": 0.0,
+                        "y": 1.0
+                      },
+                      {
+                        "x": 1.0,
+                        "y": 1.0
+                      }
+                    ]
+                  ],
+                  "top_left_color": {
+                    "alpha": 242,
+                    "blue": 0,
+                    "green": 0,
+                    "red": 0
+                  },
+                  "top_right_color": {
+                    "alpha": 192,
+                    "blue": 0,
+                    "green": 0,
+                    "red": 0
+                  }
+                },
+                "pane": {
+                  "alpha": 255,
+                  "flags": {
+                    "is_visible": true,
+                    "transmits_alpha_to_children": false
+                  },
+                  "name": "FooterBackground",
+                  "origin": {
+                    "parent_x": "Center",
+                    "parent_y": "Center",
+                    "x": "Center",
+                    "y": "Center"
+                  },
+                  "part_scaling": {
+                    "unk1": false,
+                    "unk2": false,
+                    "unk3": false
+                  },
+                  "position": {
+                    "x": 0.0,
+                    "y": -455.0,
+                    "z": 0.0
+                  },
+                  "rotation": {
+                    "x": 0.0,
+                    "y": 0.0,
+                    "z": 0.0
+                  },
+                  "scale": {
+                    "x": 1.0,
+                    "y": 1.0
+                  },
+                  "size": {
+                    "x": 1920.0,
+                    "y": 170.0
+                  },
+                  "user_name": ""
+                }
+              }
+            },
+            {
+              "Textbox": {
+                "bottom_color": {
+                  "alpha": 255,
+                  "blue": 255,
+                  "green": 255,
+                  "red": 255
+                },
+                "character_size": 0.0,
+                "data": {
+                  "call_name": "@",
+                  "line_transforms": null,
+                  "per_character_transform": null,
+                  "text": "Footer Text!"
+                },
+                "flags": {
+                  "double_border": false,
+                  "enable_center_ceiling": false,
+                  "enable_line_transform": false,
+                  "enable_per_character_transform": false,
+                  "enable_shadow": false,
+                  "invisible_border": true,
+                  "keep_font_scale": false,
+                  "limit_glyph_count_to_length": false,
+                  "mix_shadow_alpha": false,
+                  "per_character_transform_fix_space": false,
+                  "per_character_transform_origin_is_center": false,
+                  "reverse_text": false,
+                  "split_inserted_space": false,
+                  "split_per_character_transform_by_character_width": false,
+                  "use_default_tag_processor": false
+                },
+                "font_index": 2,
+                "font_size": {
+                  "x": 38.400001525878906,
+                  "y": 57.599998474121094
+                },
+                "italic_tilt": 0.0,
+                "line_alignment": "Synchronous",
+                "line_size": 0.0,
+                "material_index": 88,
+                "origin": {
+                  "horizontal": "Center",
+                  "vertical": "Top"
+                },
+                "pane": {
+                  "alpha": 255,
+                  "flags": {
+                    "is_visible": true,
+                    "transmits_alpha_to_children": false
+                  },
+                  "name": "FooterTxt",
+                  "origin": {
+                    "parent_x": "Center",
+                    "parent_y": "Center",
+                    "x": "Center",
+                    "y": "Center"
+                  },
+                  "part_scaling": {
+                    "unk1": false,
+                    "unk2": false,
+                    "unk3": false
+                  },
+                  "position": {
+                    "x": 0.0,
+                    "y": -455.0,
+                    "z": 0.0
+                  },
+                  "rotation": {
+                    "x": 0.0,
+                    "y": 0.0,
+                    "z": 0.0
+                  },
+                  "scale": {
+                    "x": 1.0,
+                    "y": 1.0
+                  },
+                  "size": {
+                    "x": 1640.0,
+                    "y": 150.0
+                  },
+                  "user_name": ""
+                },
+                "shadow_bottom_color": {
+                  "alpha": 255,
+                  "blue": 0,
+                  "green": 0,
+                  "red": 0
+                },
+                "shadow_italic_tilt": 0.0,
+                "shadow_offset": {
+                  "x": 1.0,
+                  "y": -1.0
+                },
+                "shadow_scale": {
+                  "x": 1.0,
+                  "y": 1.0
+                },
+                "shadow_top_color": {
+                  "alpha": 255,
+                  "blue": 0,
+                  "green": 0,
+                  "red": 0
+                },
+                "text_buffer_length": 26,
+                "text_restrict_length": 26,
+                "top_color": {
+                  "alpha": 255,
+                  "blue": 255,
+                  "green": 255,
+                  "red": 255
+                }
+              }
+            },
+            {
+              "Parts": {
+                "data": {
+                  "part_name": "com_btn_keyhelp_00"
+                },
+                "magnify": {
+                  "x": 1.0,
+                  "y": 1.0
+                },
+                "pane": {
+                  "alpha": 255,
+                  "flags": {
+                    "is_visible": true,
+                    "transmits_alpha_to_children": true
+                  },
+                  "name": "LeftTab",
+                  "origin": {
+                    "parent_x": "Center",
+                    "parent_y": "Center",
+                    "x": "Center",
+                    "y": "Center"
+                  },
+                  "part_scaling": {
+                    "unk1": false,
+                    "unk2": false,
+                    "unk3": false
+                  },
+                  "position": {
+                    "x": -500.0,
+                    "y": 500.0,
+                    "z": 0.0
+                  },
+                  "rotation": {
+                    "x": 0.0,
+                    "y": 0.0,
+                    "z": 0.0
+                  },
+                  "scale": {
+                    "x": 1.25,
+                    "y": 1.25
+                  },
+                  "size": {
+                    "x": 360.0,
+                    "y": 50.0
+                  },
+                  "user_name": ""
+                },
+                "properties": [
+                  {
+                    "basic_usage_flags": {
+                      "is_visible": false,
+                      "set_visibility": false,
+                      "use_alpha": false,
+                      "use_position": false,
+                      "use_rotation": false,
+                      "use_scale": false,
+                      "use_size": true,
+                      "use_user_name": false
+                    },
+                    "material_usage_flags": {
+                      "override_capture_texture": false,
+                      "use_color_blend": false,
+                      "use_picture_procedural_shape": false,
+                      "use_texture": false
+                    },
+                    "name": "hit",
+                    "pane_basic_info": {
+                      "alpha": 0,
+                      "position": {
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                      },
+                      "rotation": {
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                      },
+                      "scale": {
+                        "x": 0.0,
+                        "y": 0.0
+                      },
+                      "size": {
+                        "x": 180.0,
+                        "y": 56.0
+                      },
+                      "user_name": ""
+                    },
+                    "usage_flags": {
+                      "use_position": false,
+                      "use_shadow": false,
+                      "use_text": false
+                    },
+                    "user_data_type": 0
+                  },
+                  {
+                    "basic_usage_flags": {
+                      "is_visible": false,
+                      "set_visibility": false,
+                      "use_alpha": false,
+                      "use_position": false,
+                      "use_rotation": false,
+                      "use_scale": false,
+                      "use_size": true,
+                      "use_user_name": false
+                    },
+                    "material_usage_flags": {
+                      "override_capture_texture": false,
+                      "use_color_blend": false,
+                      "use_picture_procedural_shape": false,
+                      "use_texture": false
+                    },
+                    "name": "bg",
+                    "pane_basic_info": {
+                      "alpha": 0,
+                      "position": {
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                      },
+                      "rotation": {
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                      },
+                      "scale": {
+                        "x": 0.0,
+                        "y": 0.0
+                      },
+                      "size": {
+                        "x": 180.0,
+                        "y": 16.0
+                      },
+                      "user_name": ""
+                    },
+                    "usage_flags": {
+                      "use_position": false,
+                      "use_shadow": false,
+                      "use_text": false
+                    },
+                    "user_data_type": 0
+                  },
+                  {
+                    "basic_usage_flags": {
+                      "is_visible": false,
+                      "set_visibility": false,
+                      "use_alpha": false,
+                      "use_position": false,
+                      "use_rotation": false,
+                      "use_scale": false,
+                      "use_size": true,
+                      "use_user_name": false
+                    },
+                    "material_usage_flags": {
+                      "override_capture_texture": false,
+                      "use_color_blend": false,
+                      "use_picture_procedural_shape": false,
+                      "use_texture": false
+                    },
+                    "name": "set_txt_icon",
+                    "pane_basic_info": {
+                      "alpha": 0,
+                      "position": {
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                      },
+                      "rotation": {
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                      },
+                      "scale": {
+                        "x": 0.0,
+                        "y": 0.0
+                      },
+                      "size": {
+                        "x": 40.0,
+                        "y": 48.0
+                      },
+                      "user_name": ""
+                    },
+                    "pane_override": {
+                      "Textbox": {
+                        "bottom_color": {
+                          "alpha": 255,
+                          "blue": 255,
+                          "green": 255,
+                          "red": 255
+                        },
+                        "character_size": 0.0,
+                        "data": {
+                          "call_name": "mel_training_camera_btn_y",
+                          "line_transforms": null,
+                          "per_character_transform": null,
+                          "text": ""
+                        },
+                        "flags": {
+                          "double_border": true,
+                          "enable_center_ceiling": false,
+                          "enable_line_transform": false,
+                          "enable_per_character_transform": false,
+                          "enable_shadow": false,
+                          "invisible_border": false,
+                          "keep_font_scale": false,
+                          "limit_glyph_count_to_length": false,
+                          "mix_shadow_alpha": false,
+                          "per_character_transform_fix_space": false,
+                          "per_character_transform_origin_is_center": false,
+                          "reverse_text": false,
+                          "split_inserted_space": false,
+                          "split_per_character_transform_by_character_width": false,
+                          "use_default_tag_processor": false
+                        },
+                        "font_index": 2,
+                        "font_size": {
+                          "x": 38.400001525878906,
+                          "y": 57.599998474121094
+                        },
+                        "italic_tilt": 0.0,
+                        "line_alignment": "Synchronous",
+                        "line_size": 0.0,
+                        "material_index": 18,
+                        "origin": {
+                          "horizontal": "Center",
+                          "vertical": "Bottom"
+                        },
+                        "pane": {
+                          "alpha": 255,
+                          "flags": {
+                            "is_visible": true,
+                            "transmits_alpha_to_children": false
+                          },
+                          "name": "set_txt_icon",
+                          "origin": {
+                            "parent_x": "Center",
+                            "parent_y": "Center",
+                            "x": "Center",
+                            "y": "Center"
+                          },
+                          "part_scaling": {
+                            "unk1": false,
+                            "unk2": false,
+                            "unk3": false
+                          },
+                          "position": {
+                            "x": 0.0,
+                            "y": 0.0,
+                            "z": 0.0
+                          },
+                          "rotation": {
+                            "x": 0.0,
+                            "y": 0.0,
+                            "z": 0.0
+                          },
+                          "scale": {
+                            "x": 1.0,
+                            "y": 1.0
+                          },
+                          "size": {
+                            "x": 360.0,
+                            "y": 50.0
+                          },
+                          "user_name": ""
+                        },
+                        "shadow_bottom_color": {
+                          "alpha": 255,
+                          "blue": 0,
+                          "green": 0,
+                          "red": 0
+                        },
+                        "shadow_italic_tilt": 0.0,
+                        "shadow_offset": {
+                          "x": 1.0,
+                          "y": -1.0
+                        },
+                        "shadow_scale": {
+                          "x": 1.0,
+                          "y": 1.0
+                        },
+                        "shadow_top_color": {
+                          "alpha": 255,
+                          "blue": 0,
+                          "green": 0,
+                          "red": 0
+                        },
+                        "text_buffer_length": 2,
+                        "text_restrict_length": 2,
+                        "top_color": {
+                          "alpha": 255,
+                          "blue": 255,
+                          "green": 255,
+                          "red": 255
+                        }
+                      }
+                    },
+                    "usage_flags": {
+                      "use_position": false,
+                      "use_shadow": false,
+                      "use_text": false
+                    },
+                    "user_data_type": 0
+                  },
+                  {
+                    "basic_usage_flags": {
+                      "is_visible": false,
+                      "set_visibility": false,
+                      "use_alpha": false,
+                      "use_position": false,
+                      "use_rotation": false,
+                      "use_scale": false,
+                      "use_size": true,
+                      "use_user_name": false
+                    },
+                    "material_usage_flags": {
+                      "override_capture_texture": false,
+                      "use_color_blend": false,
+                      "use_picture_procedural_shape": false,
+                      "use_texture": false
+                    },
+                    "name": "set_txt_help",
+                    "pane_basic_info": {
+                      "alpha": 0,
+                      "position": {
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                      },
+                      "rotation": {
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                      },
+                      "scale": {
+                        "x": 0.0,
+                        "y": 0.0
+                      },
+                      "size": {
+                        "x": 120.0,
+                        "y": 48.0
+                      },
+                      "user_name": ""
+                    },
+                    "pane_override": {
+                      "Textbox": {
+                        "bottom_color": {
+                          "alpha": 255,
+                          "blue": 255,
+                          "green": 255,
+                          "red": 255
+                        },
+                        "character_size": 0.0,
+                        "data": {
+                          "call_name": "mel_training_camera",
+                          "line_transforms": null,
+                          "per_character_transform": null,
+                          "text": ""
+                        },
+                        "flags": {
+                          "double_border": true,
+                          "enable_center_ceiling": false,
+                          "enable_line_transform": false,
+                          "enable_per_character_transform": false,
+                          "enable_shadow": false,
+                          "invisible_border": false,
+                          "keep_font_scale": false,
+                          "limit_glyph_count_to_length": false,
+                          "mix_shadow_alpha": false,
+                          "per_character_transform_fix_space": false,
+                          "per_character_transform_origin_is_center": false,
+                          "reverse_text": false,
+                          "split_inserted_space": false,
+                          "split_per_character_transform_by_character_width": false,
+                          "use_default_tag_processor": false
+                        },
+                        "font_index": 2,
+                        "font_size": {
+                          "x": 32.0,
+                          "y": 48.0
+                        },
+                        "italic_tilt": 0.0,
+                        "line_alignment": "Synchronous",
+                        "line_size": 0.0,
+                        "material_index": 19,
+                        "origin": {
+                          "horizontal": "Center",
+                          "vertical": "Top"
+                        },
+                        "pane": {
+                          "alpha": 255,
+                          "flags": {
+                            "is_visible": true,
+                            "transmits_alpha_to_children": false
+                          },
+                          "name": "set_txt_help",
+                          "origin": {
+                            "parent_x": "Center",
+                            "parent_y": "Center",
+                            "x": "Center",
+                            "y": "Center"
+                          },
+                          "part_scaling": {
+                            "unk1": false,
+                            "unk2": false,
+                            "unk3": false
+                          },
+                          "position": {
+                            "x": 0.0,
+                            "y": 0.0,
+                            "z": 0.0
+                          },
+                          "rotation": {
+                            "x": 0.0,
+                            "y": 0.0,
+                            "z": 0.0
+                          },
+                          "scale": {
+                            "x": 1.0,
+                            "y": 1.0
+                          },
+                          "size": {
+                            "x": 360.0,
+                            "y": 50.0
+                          },
+                          "user_name": ""
+                        },
+                        "shadow_bottom_color": {
+                          "alpha": 255,
+                          "blue": 0,
+                          "green": 0,
+                          "red": 0
+                        },
+                        "shadow_italic_tilt": 0.0,
+                        "shadow_offset": {
+                          "x": 1.0,
+                          "y": -1.0
+                        },
+                        "shadow_scale": {
+                          "x": 1.0,
+                          "y": 1.0
+                        },
+                        "shadow_top_color": {
+                          "alpha": 255,
+                          "blue": 0,
+                          "green": 0,
+                          "red": 0
+                        },
+                        "text_buffer_length": 2,
+                        "text_restrict_length": 2,
+                        "top_color": {
+                          "alpha": 255,
+                          "blue": 255,
+                          "green": 255,
+                          "red": 255
+                        }
+                      }
+                    },
+                    "usage_flags": {
+                      "use_position": false,
+                      "use_shadow": false,
+                      "use_text": false
+                    },
+                    "user_data_type": 0
+                  },
+                  {
+                    "basic_usage_flags": {
+                      "is_visible": false,
+                      "set_visibility": false,
+                      "use_alpha": false,
+                      "use_position": false,
+                      "use_rotation": false,
+                      "use_scale": false,
+                      "use_size": false,
+                      "use_user_name": false
+                    },
+                    "material_usage_flags": {
+                      "override_capture_texture": false,
+                      "use_color_blend": false,
+                      "use_picture_procedural_shape": false,
+                      "use_texture": false
+                    },
+                    "name": "",
+                    "usage_flags": {
+                      "use_position": false,
+                      "use_shadow": false,
+                      "use_text": false
+                    },
+                    "user_data_type": 0
+                  }
+                ]
+              }
+            },
+            {
+              "Parts": {
+                "data": {
+                  "part_name": "info_training_btn1_00_finish"
+                },
+                "magnify": {
+                  "x": 1.0,
+                  "y": 1.0
+                },
+                "pane": {
+                  "alpha": 255,
+                  "flags": {
+                    "is_visible": true,
+                    "transmits_alpha_to_children": true
+                  },
+                  "name": "TrModTitle",
+                  "origin": {
+                    "parent_x": "Center",
+                    "parent_y": "Center",
+                    "x": "Center",
+                    "y": "Center"
+                  },
+                  "part_scaling": {
+                    "unk1": false,
+                    "unk2": false,
+                    "unk3": false
+                  },
+                  "position": {
+                    "x": -804.0,
+                    "y": 514.0,
+                    "z": 0.0
+                  },
+                  "rotation": {
+                    "x": 0.0,
+                    "y": 0.0,
+                    "z": 0.0
+                  },
+                  "scale": {
+                    "x": 1.0,
+                    "y": 1.0
+                  },
+                  "size": {
+                    "x": 560.0,
+                    "y": 180.0
+                  },
+                  "user_name": ""
+                },
+                "properties": [
+                  {
+                    "basic_usage_flags": {
+                      "is_visible": false,
+                      "set_visibility": false,
+                      "use_alpha": false,
+                      "use_position": false,
+                      "use_rotation": false,
+                      "use_scale": false,
+                      "use_size": false,
+                      "use_user_name": false
+                    },
+                    "material_usage_flags": {
+                      "override_capture_texture": false,
+                      "use_color_blend": false,
+                      "use_picture_procedural_shape": false,
+                      "use_texture": false
+                    },
+                    "name": "set_txt_00",
+                    "pane_override": {
+                      "Textbox": {
+                        "bottom_color": {
+                          "alpha": 255,
+                          "blue": 255,
+                          "green": 255,
+                          "red": 255
+                        },
+                        "character_size": 0.0,
+                        "data": {
+                          "call_name": "mel_training_end",
+                          "line_transforms": null,
+                          "per_character_transform": null,
+                          "text": ""
+                        },
+                        "flags": {
+                          "double_border": false,
+                          "enable_center_ceiling": false,
+                          "enable_line_transform": false,
+                          "enable_per_character_transform": false,
+                          "enable_shadow": true,
+                          "invisible_border": true,
+                          "keep_font_scale": false,
+                          "limit_glyph_count_to_length": false,
+                          "mix_shadow_alpha": false,
+                          "per_character_transform_fix_space": false,
+                          "per_character_transform_origin_is_center": false,
+                          "reverse_text": false,
+                          "split_inserted_space": false,
+                          "split_per_character_transform_by_character_width": false,
+                          "use_default_tag_processor": false
+                        },
+                        "font_index": 1,
+                        "font_size": {
+                          "x": 44.79999923706055,
+                          "y": 77.0
+                        },
+                        "italic_tilt": 0.0,
+                        "line_alignment": "Synchronous",
+                        "line_size": 0.0,
+                        "material_index": 20,
+                        "origin": {
+                          "horizontal": "Center",
+                          "vertical": "Center"
+                        },
+                        "pane": {
+                          "alpha": 255,
+                          "flags": {
+                            "is_visible": true,
+                            "transmits_alpha_to_children": false
+                          },
+                          "name": "set_txt_00",
+                          "origin": {
+                            "parent_x": "Center",
+                            "parent_y": "Center",
+                            "x": "Center",
+                            "y": "Center"
+                          },
+                          "part_scaling": {
+                            "unk1": false,
+                            "unk2": false,
+                            "unk3": false
+                          },
+                          "position": {
+                            "x": 0.0,
+                            "y": 0.0,
+                            "z": 0.0
+                          },
+                          "rotation": {
+                            "x": 0.0,
+                            "y": 0.0,
+                            "z": 0.0
+                          },
+                          "scale": {
+                            "x": 1.0,
+                            "y": 1.0
+                          },
+                          "size": {
+                            "x": 560.0,
+                            "y": 180.0
+                          },
+                          "user_name": ""
+                        },
+                        "shadow_bottom_color": {
+                          "alpha": 255,
+                          "blue": 255,
+                          "green": 255,
+                          "red": 255
+                        },
+                        "shadow_italic_tilt": 0.0,
+                        "shadow_offset": {
+                          "x": 3.0,
+                          "y": -2.0
+                        },
+                        "shadow_scale": {
+                          "x": 1.0,
+                          "y": 1.0
+                        },
+                        "shadow_top_color": {
+                          "alpha": 255,
+                          "blue": 255,
+                          "green": 255,
+                          "red": 255
+                        },
+                        "text_buffer_length": 2,
+                        "text_restrict_length": 2,
+                        "top_color": {
+                          "alpha": 255,
+                          "blue": 255,
+                          "green": 255,
+                          "red": 255
+                        }
+                      }
+                    },
+                    "usage_flags": {
+                      "use_position": false,
+                      "use_shadow": false,
+                      "use_text": true
+                    },
+                    "user_data_type": 0
+                  },
+                  {
+                    "basic_usage_flags": {
+                      "is_visible": false,
+                      "set_visibility": false,
+                      "use_alpha": false,
+                      "use_position": false,
+                      "use_rotation": false,
+                      "use_scale": false,
+                      "use_size": false,
+                      "use_user_name": false
+                    },
+                    "material_usage_flags": {
+                      "override_capture_texture": false,
+                      "use_color_blend": false,
+                      "use_picture_procedural_shape": false,
+                      "use_texture": false
+                    },
+                    "name": "set_txt_01",
+                    "pane_override": {
+                      "Textbox": {
+                        "bottom_color": {
+                          "alpha": 255,
+                          "blue": 255,
+                          "green": 255,
+                          "red": 255
+                        },
+                        "character_size": 0.0,
+                        "data": {
+                          "call_name": "mel_training_end",
+                          "line_transforms": null,
+                          "per_character_transform": null,
+                          "text": ""
+                        },
+                        "flags": {
+                          "double_border": false,
+                          "enable_center_ceiling": false,
+                          "enable_line_transform": false,
+                          "enable_per_character_transform": false,
+                          "enable_shadow": true,
+                          "invisible_border": true,
+                          "keep_font_scale": false,
+                          "limit_glyph_count_to_length": false,
+                          "mix_shadow_alpha": false,
+                          "per_character_transform_fix_space": false,
+                          "per_character_transform_origin_is_center": false,
+                          "reverse_text": false,
+                          "split_inserted_space": false,
+                          "split_per_character_transform_by_character_width": false,
+                          "use_default_tag_processor": false
+                        },
+                        "font_index": 1,
+                        "font_size": {
+                          "x": 44.79999923706055,
+                          "y": 77.0
+                        },
+                        "italic_tilt": 0.0,
+                        "line_alignment": "Synchronous",
+                        "line_size": 0.0,
+                        "material_index": 21,
+                        "origin": {
+                          "horizontal": "Center",
+                          "vertical": "Center"
+                        },
+                        "pane": {
+                          "alpha": 255,
+                          "flags": {
+                            "is_visible": true,
+                            "transmits_alpha_to_children": false
+                          },
+                          "name": "set_txt_01",
+                          "origin": {
+                            "parent_x": "Center",
+                            "parent_y": "Center",
+                            "x": "Center",
+                            "y": "Center"
+                          },
+                          "part_scaling": {
+                            "unk1": false,
+                            "unk2": false,
+                            "unk3": false
+                          },
+                          "position": {
+                            "x": 0.0,
+                            "y": 0.0,
+                            "z": 0.0
+                          },
+                          "rotation": {
+                            "x": 0.0,
+                            "y": 0.0,
+                            "z": 0.0
+                          },
+                          "scale": {
+                            "x": 1.0,
+                            "y": 1.0
+                          },
+                          "size": {
+                            "x": 560.0,
+                            "y": 180.0
+                          },
+                          "user_name": ""
+                        },
+                        "shadow_bottom_color": {
+                          "alpha": 255,
+                          "blue": 255,
+                          "green": 255,
+                          "red": 255
+                        },
+                        "shadow_italic_tilt": 0.0,
+                        "shadow_offset": {
+                          "x": 3.0,
+                          "y": -2.0
+                        },
+                        "shadow_scale": {
+                          "x": 1.0,
+                          "y": 1.0
+                        },
+                        "shadow_top_color": {
+                          "alpha": 255,
+                          "blue": 255,
+                          "green": 255,
+                          "red": 255
+                        },
+                        "text_buffer_length": 2,
+                        "text_restrict_length": 2,
+                        "top_color": {
+                          "alpha": 255,
+                          "blue": 255,
+                          "green": 255,
+                          "red": 255
+                        }
+                      }
+                    },
+                    "usage_flags": {
+                      "use_position": false,
+                      "use_shadow": false,
+                      "use_text": true
+                    },
+                    "user_data_type": 0
+                  }
+                ]
+              }
+            }
+          ],
+          "pane": {
+            "alpha": 255,
+            "flags": {
+              "is_visible": true,
+              "transmits_alpha_to_children": true
+            },
+            "name": "TrModMenu",
+            "origin": {
+              "parent_x": "Center",
+              "parent_y": "Center",
+              "x": "Center",
+              "y": "Center"
+            },
+            "part_scaling": {
+              "unk1": false,
+              "unk2": false,
+              "unk3": false
+            },
+            "position": {
+              "x": 0.0,
+              "y": 0.0,
+              "z": 0.0
+            },
+            "rotation": {
+              "x": 0.0,
+              "y": 0.0,
+              "z": 0.0
+            },
+            "scale": {
+              "x": 1.0,
+              "y": 1.0
+            },
+            "size": {
+              "x": 30.0,
+              "y": 40.0
+            },
+            "user_name": ""
+          }
+        }
+      }
+    },
+    {
+      "parent": "TrModMenu",
+      "after": "LeftTab",
+      "clone": "LeftTab",
+      "patch": [
+        {
+          "path": "/Parts/pane/name",
+          "value": "CurrentTab"
+        },
+        {
+          "path": "/Parts/pane/position/x",
+          "value": -300.0
+        },
+        {
+          "path": "/Parts/pane/scale/x",
+          "value": 1.5
+        },
+        {
+          "path": "/Parts/pane/scale/y",
+          "value": 1.5
+        }
+      ]
+    },
+    {
+      "parent": "TrModMenu",
+      "after": "CurrentTab",
+      "clone": "LeftTab",
+      "patch": [
+        {
+          "path": "/Parts/pane/name",
+          "value": "RightTab"
+        },
+        {
+          "path": "/Parts/pane/position/x",
+          "value": 0.0
+        }
+      ]
+    },
+    {
+      "parent": "TrModMenu",
+      "after": "RightTab",
+      "clone": "LeftTab",
+      "patch": [
+        {
+          "path": "/Parts/pane/name",
+          "value": "SaveDefaults"
+        },
+        {
+          "path": "/Parts/pane/position/x",
+          "value": 250.0
+        }
+      ]
+    },
+    {
+      "parent": "TrModMenu",
+      "after": "SaveDefaults",
+      "clone": "LeftTab",
+      "patch": [
+        {
+          "path": "/Parts/pane/name",
+          "value": "ResetDefaults"
+        },
+        {
+          "path": "/Parts/pane/position/x",
+          "value": 500.0
+        }
+      ]
+    },
+    {
+      "parent": "TrModMenu",
+      "after": "ResetDefaults",
+      "clone": "LeftTab",
+      "patch": [
+        {
+          "path": "/Parts/pane/name",
+          "value": "ClearToggle"
+        },
+        {
+          "path": "/Parts/pane/position/x",
+          "value": 750.0
+        }
+      ]
+    },
+    {
+      "parent": "RootPane",
+      "value": {
+        "Pane": {
+          "children": [
+            {
+              "Picture": {
+                "material": {
+                  "bottom_left_color": {
+                    "alpha": 255,
+                    "blue": 255,
+                    "green": 255,
+                    "red": 255
+                  },
+                  "bottom_right_color": {
+                    "alpha": 255,
+                    "blue": 255,
+                    "green": 255,
+                    "red": 255
+                  },
+                  "material_index": 0,
+                  "texture_coordinates": [
+                    [
+                      {
+                        "x": 0.0,
+                        "y": 0.0
+                      },
+                      {
+                        "x": 1.0,
+                        "y": 0.0
+                      },
+                      {
+                        "x": 0.0,
+                        "y": 1.0
+                      },
+                      {
+                        "x": 1.0,
+                        "y": 1.0
+                      }
+                    ]
+                  ],
+                  "top_left_color": {
+                    "alpha": 255,
+                    "blue": 255,
+                    "green": 255,
+                    "red": 255
+                  },
+                  "top_right_color": {
+                    "alpha": 255,
+                    "blue": 255,
+                    "green": 255,
+                    "red": 255
+                  }
+                },
+                "pane": {
+                  "alpha": 166,
+                  "flags": {
+                    "is_visible": true,
+                    "transmits_alpha_to_children": false
+                  },
+                  "name": "TrModDIsp0Base",
+                  "origin": {
+                    "parent_x": "Center",
+                    "parent_y": "Center",
+                    "x": "Center",
+                    "y": "Center"
+                  },
+                  "part_scaling": {
+                    "unk1": false,
+                    "unk2": false,
+                    "unk3": false
+                  },
+                  "position": {
+                    "x": 806.0,
+                    "y": 170.0,
+                    "z": 0.0
+                  },
+                  "rotation": {
+                    "x": 0.0,
+                    "y": 0.0,
+                    "z": 0.0
+                  },
+                  "scale": {
+                    "x": 1.0,
+                    "y": 1.0
+                  },
+                  "size": {
+                    "x": 240.0,
+                    "y": 100.0
+                  },
+                  "user_name": ""
+                }
+              }
+            },
+            {
+              "Textbox": {
+                "bottom_color": {
+                  "alpha": 255,
+                  "blue": 255,
+                  "green": 255,
+                  "red": 255
+                },
+                "character_size": 0.0,
+                "data": {
+                  "call_name": "mel_training_hit",
+                  "line_transforms": null,
+                  "per_character_transform": null,
+                  "text": "Notif Header"
+                },
+                "flags": {
+                  "double_border": false,
+                  "enable_center_ceiling": false,
+                  "enable_line_transform": false,
+                  "enable_per_character_transform": false,
+                  "enable_shadow": false,
+                  "invisible_border": true,
+                  "keep_font_scale": false,
+                  "limit_glyph_count_to_length": false,
+                  "mix_shadow_alpha": false,
+                  "per_character_transform_fix_space": false,
+                  "per_character_transform_origin_is_center": false,
+                  "reverse_text": false,
+                  "split_inserted_space": false,
+                  "split_per_character_transform_by_character_width": false,
+                  "use_default_tag_processor": false
+                },
+                "font_index": 1,
+                "font_size": {
+                  "x": 33.279998779296875,
+                  "y": 57.20000076293945
+                },
+                "italic_tilt": 0.0,
+                "line_alignment": "Synchronous",
+                "line_size": 0.0,
+                "material_index": 86,
+                "origin": {
+                  "horizontal": "Center",
+                  "vertical": "Center"
+                },
+                "pane": {
+                  "alpha": 255,
+                  "flags": {
+                    "is_visible": true,
+                    "transmits_alpha_to_children": false
+                  },
+                  "name": "TrModDisp0Header",
+                  "origin": {
+                    "parent_x": "Center",
+                    "parent_y": "Center",
+                    "x": "Center",
+                    "y": "Center"
+                  },
+                  "part_scaling": {
+                    "unk1": false,
+                    "unk2": false,
+                    "unk3": false
+                  },
+                  "position": {
+                    "x": 806.0,
+                    "y": 197.0,
+                    "z": 0.0
+                  },
+                  "rotation": {
+                    "x": 0.0,
+                    "y": 0.0,
+                    "z": 0.0
+                  },
+                  "scale": {
+                    "x": 1.0,
+                    "y": 1.0
+                  },
+                  "size": {
+                    "x": 230.0,
+                    "y": 40.0
+                  },
+                  "user_name": ""
+                },
+                "shadow_bottom_color": {
+                  "alpha": 255,
+                  "blue": 0,
+                  "green": 0,
+                  "red": 0
+                },
+                "shadow_italic_tilt": 0.0,
+                "shadow_offset": {
+                  "x": 1.0,
+                  "y": -1.0
+                },
+                "shadow_scale": {
+                  "x": 1.0,
+                  "y": 1.0
+                },
+                "shadow_top_color": {
+                  "alpha": 255,
+                  "blue": 0,
+                  "green": 0,
+                  "red": 0
+                },
+                "text_buffer_length": 26,
+                "text_restrict_length": 26,
+                "top_color": {
+                  "alpha": 255,
+                  "blue": 255,
+                  "green": 255,
+                  "red": 255
+                }
+              }
+            }
+          ],
+          "pane": {
+            "alpha": 255,
+            "flags": {
+              "is_visible": true,
+              "transmits_alpha_to_children": true
+            },
+            "name": "TrModDisp0",
+            "origin": {
+              "parent_x": "Center",
+              "parent_y": "Center",
+              "x": "Center",
+              "y": "Center"
+            },
+            "part_scaling": {
+              "unk1": false,
+              "unk2": false,
+              "unk3": false
+            },
+            "position": {
+              "x": 0.0,
+              "y": -220.0,
+              "z": 0.0
+            },
+            "rotation": {
+              "x": 0.0,
+              "y": 0.0,
+              "z": 0.0
+            },
+            "scale": {
+              "x": 1.0,
+              "y": 1.0
+            },
+            "size": {
+              "x": 30.0,
+              "y": 40.0
+            },
+            "user_name": ""
+          }
+        }
+      }
+    },
+    {
+      "parent": "TrModDisp0",
+      "after": "TrModDisp0Header",
+      "clone": "TrModDisp0Header",
+      "patch": [
+        {
+          "path": "/Textbox/data/call_name",
+          "value": "@"
+        },
+        {
+          "path": "/Textbox/data/text",
+          "value": "Notif Text"
+        },
+        {
+          "path": "/Textbox/font_size/x",
+          "value": 35.84000015258789
+        },
+        {
+          "path": "/Textbox/font_size/y",
+          "value": 61.599998474121094
+        },
+        {
+          "path": "/Textbox/material_index",
+          "value": 87
+        },
+        {
+          "path": "/Textbox/origin/vertical",
+          "value": "Bottom"
+        },
+        {
+          "path": "/Textbox/pane/name",
+          "value": "TrModDisp0Txt"
+        },
+        {
+          "path": "/Textbox/pane/position/x",
+          "value": 796.0
+        },
+        {
+          "path": "/Textbox/pane/position/y",
+          "value": 147.0
+        },
+        {
+          "path": "/Textbox/pane/size/x",
+          "value": 220.0
+        },
+        {
+          "path": "/Textbox/text_buffer_length",
+          "value": 22
+        },
+        {
+          "path": "/Textbox/text_restrict_length",
+          "value": 22
+        }
+      ]
+    },
+    {
+      "parent": "RootPane",
+      "value": {
+        "Pane": {
+          "children": [
+            {
+              "Parts": {
+                "data": {
+                  "part_name": "training_mod_input_log"
+                },
+                "magnify": {
+                  "x": 1.0,
+                  "y": 1.0
+                },
+                "pane": {
+                  "alpha": 255,
+                  "flags": {
+                    "is_visible": true,
+                    "transmits_alpha_to_children": true
+                  },
+                  "name": "TrModInputLog0",
+                  "origin": {
+                    "parent_x": "Center",
+                    "parent_y": "Top",
+                    "x": "Center",
+                    "y": "Top"
+                  },
+                  "part_scaling": {
+                    "unk1": false,
+                    "unk2": false,
+                    "unk3": false
+                  },
+                  "position": {
+                    "x": 0.0,
+                    "y": 0.0,
+                    "z": 0.0
+                  },
+                  "rotation": {
+                    "x": 0.0,
+                    "y": 0.0,
+                    "z": 0.0
+                  },
+                  "scale": {
+                    "x": 1.0,
+                    "y": 1.0
+                  },
+                  "size": {
+                    "x": 336.0,
+                    "y": 57.5
+                  },
+                  "user_name": ""
+                },
+                "properties": []
+              }
+            }
+          ],
+          "pane": {
+            "alpha": 255,
+            "flags": {
+              "is_visible": true,
+              "transmits_alpha_to_children": true
+            },
+            "name": "TrModInputLog",
+            "origin": {
+              "parent_x": "Center",
+              "parent_y": "Center",
+              "x": "Center",
+              "y": "Center"
+            },
+            "part_scaling": {
+              "unk1": false,
+              "unk2": false,
+              "unk3": false
+            },
+            "position": {
+              "x": -780.0,
+              "y": 140.0,
+              "z": 0.0
+            },
+            "rotation": {
+              "x": 0.0,
+              "y": 0.0,
+              "z": 0.0
+            },
+            "scale": {
+              "x": 1.0,
+              "y": 1.0
+            },
+            "size": {
+              "x": 400.0,
+              "y": 680.0
+            },
+            "user_name": ""
+          }
+        }
+      }
+    },
+    {
+      "parent": "TrModInputLog",
+      "after": "TrModInputLog0",
+      "clone": "TrModInputLog0",
+      "patch": [
+        {
+          "path": "/Parts/pane/name",
+          "value": "TrModInputLog1"
+        },
+        {
+          "path": "/Parts/pane/position/y",
+          "value": -56.0
+        }
+      ]
+    },
+    {
+      "parent": "TrModInputLog",
+      "after": "TrModInputLog1",
+      "clone": "TrModInputLog0",
+      "patch": [
+        {
+          "path": "/Parts/pane/name",
+          "value": "TrModInputLog2"
+        },
+        {
+          "path": "/Parts/pane/position/y",
+          "value": -112.0
+        }
+      ]
+    },
+    {
+      "parent": "TrModInputLog",
+      "after": "TrModInputLog2",
+      "clone": "TrModInputLog0",
+      "patch": [
+        {
+          "path": "/Parts/pane/name",
+          "value": "TrModInputLog3"
+        },
+        {
+          "path": "/Parts/pane/position/y",
+          "value": -168.0
+        }
+      ]
+    },
+    {
+      "parent": "TrModInputLog",
+      "after": "TrModInputLog3",
+      "clone": "TrModInputLog0",
+      "patch": [
+        {
+          "path": "/Parts/pane/name",
+          "value": "TrModInputLog4"
+        },
+        {
+          "path": "/Parts/pane/position/y",
+          "value": -224.0
+        }
+      ]
+    },
+    {
+      "parent": "TrModInputLog",
+      "after": "TrModInputLog4",
+      "clone": "TrModInputLog0",
+      "patch": [
+        {
+          "path": "/Parts/pane/name",
+          "value": "TrModInputLog5"
+        },
+        {
+          "path": "/Parts/pane/position/y",
+          "value": -280.0
+        }
+      ]
+    },
+    {
+      "parent": "TrModInputLog",
+      "after": "TrModInputLog5",
+      "clone": "TrModInputLog0",
+      "patch": [
+        {
+          "path": "/Parts/pane/name",
+          "value": "TrModInputLog6"
+        },
+        {
+          "path": "/Parts/pane/position/y",
+          "value": -336.0
+        }
+      ]
+    },
+    {
+      "parent": "TrModInputLog",
+      "after": "TrModInputLog6",
+      "clone": "TrModInputLog0",
+      "patch": [
+        {
+          "path": "/Parts/pane/name",
+          "value": "TrModInputLog7"
+        },
+        {
+          "path": "/Parts/pane/position/y",
+          "value": -392.0
+        }
+      ]
+    },
+    {
+      "parent": "TrModInputLog",
+      "after": "TrModInputLog7",
+      "clone": "TrModInputLog0",
+      "patch": [
+        {
+          "path": "/Parts/pane/name",
+          "value": "TrModInputLog8"
+        },
+        {
+          "path": "/Parts/pane/position/y",
+          "value": -448.0
+        }
+      ]
+    },
+    {
+      "parent": "TrModInputLog",
+      "after": "TrModInputLog8",
+      "clone": "TrModInputLog0",
+      "patch": [
+        {
+          "path": "/Parts/pane/name",
+          "value": "TrModInputLog9"
+        },
+        {
+          "path": "/Parts/pane/position/y",
+          "value": -504.0
+        }
+      ]
+    },
+    {
+      "parent": "TrModInputLog",
+      "after": "TrModInputLog9",
+      "clone": "TrModInputLog0",
+      "patch": [
+        {
+          "path": "/Parts/pane/name",
+          "value": "TrModInputLog10"
+        },
+        {
+          "path": "/Parts/pane/position/y",
+          "value": -560.0
+        }
+      ]
+    },
+    {
+      "parent": "TrModInputLog",
+      "after": "TrModInputLog10",
+      "clone": "TrModInputLog0",
+      "patch": [
+        {
+          "path": "/Parts/pane/name",
+          "value": "TrModInputLog11"
+        },
+        {
+          "path": "/Parts/pane/position/y",
+          "value": -616.0
+        }
+      ]
+    },
+    {
+      "parent": "TrModInputLog",
+      "after": "TrModInputLog11",
+      "clone": "TrModInputLog0",
+      "patch": [
+        {
+          "path": "/Parts/pane/name",
+          "value": "TrModInputLog12"
+        },
+        {
+          "path": "/Parts/pane/position/y",
+          "value": -672.0
+        }
+      ]
+    },
+    {
+      "parent": "TrModInputLog",
+      "after": "TrModInputLog12",
+      "clone": "TrModInputLog0",
+      "patch": [
+        {
+          "path": "/Parts/pane/name",
+          "value": "TrModInputLog13"
+        },
+        {
+          "path": "/Parts/pane/position/y",
+          "value": -728.0
+        }
+      ]
+    },
+    {
+      "parent": "TrModInputLog",
+      "after": "TrModInputLog13",
+      "clone": "TrModInputLog0",
+      "patch": [
+        {
+          "path": "/Parts/pane/name",
+          "value": "TrModInputLog14"
+        },
+        {
+          "path": "/Parts/pane/position/y",
+          "value": -784.0
+        }
+      ]
+    }
+  ]
+}
