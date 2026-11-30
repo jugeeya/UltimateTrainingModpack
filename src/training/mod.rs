@@ -4,9 +4,10 @@ use crate::common::button_config;
 use crate::common::consts::{BuffOption, FighterId, MENU};
 use crate::common::offsets::*;
 use crate::common::{
-    dev_config, get_module_accessor, is_operation_cpu, is_training_mode, menu, PauseMenu,
+    dev_config, is_operation_cpu, is_training_mode, menu, try_get_module_accessor, PauseMenu,
     FIGHTER_MANAGER_ADDR, ITEM_MANAGER_ADDR, STAGE_MANAGER_ADDR, TRAINING_MENU_ADDR,
 };
+use crate::filesystem;
 use crate::hitbox_visualizer;
 use crate::input::*;
 use crate::logging::*;
@@ -100,13 +101,6 @@ pub unsafe fn handle_get_command_flag_cat(
 ) -> i32 {
     let mut flag = original!()(module_accessor, category);
 
-    // this must be run even outside of training mode
-    // because otherwise it won't reset the shield_damage_mul
-    // back to "normal" once you leave training mode.
-    if category == FIGHTER_PAD_COMMAND_CATEGORY1 {
-        shield::param_installer();
-    }
-
     if !is_training_mode() {
         return flag;
     }
@@ -115,17 +109,21 @@ pub unsafe fn handle_get_command_flag_cat(
     // Get throw directions
     flag |= throw::get_command_flag_throw_direction(module_accessor);
 
-    once_per_frame_per_fighter(module_accessor, category);
-
     flag
 }
 
-fn once_per_frame_per_fighter(module_accessor: &mut BattleObjectModuleAccessor, category: i32) {
-    if category != FIGHTER_PAD_COMMAND_CATEGORY1 {
-        return;
-    }
+#[skyline::from_offset(OFFSET_FIGHTER_VTABLE_ON_FRAME)]
+unsafe extern "C" fn fighter_vtable_on_frame_inner(fighter: &mut smash::app::Fighter);
 
+unsafe extern "C" fn fighter_vtable_on_frame(fighter: &mut smash::app::Fighter) {
+    fighter_vtable_on_frame_inner(fighter);
+    once_per_frame_per_fighter(&mut *fighter.battle_object.module_accessor);
+}
+
+fn once_per_frame_per_fighter(module_accessor: &mut BattleObjectModuleAccessor) {
     unsafe {
+        shield::param_installer();
+
         if menu::menu_condition() {
             menu::spawn_menu();
         }
@@ -143,17 +141,24 @@ fn once_per_frame_per_fighter(module_accessor: &mut BattleObjectModuleAccessor, 
         }
 
         combo::once_per_frame(module_accessor);
-        hitbox_visualizer::get_command_flag_cat(module_accessor);
+        hitbox_visualizer::once_per_frame(module_accessor);
         save_states::once_per_frame_per_fighter(module_accessor);
-        tech::get_command_flag_cat(module_accessor);
+        tech::once_per_frame(module_accessor);
         clatter::handle_clatter(module_accessor);
     }
 
-    fast_fall::get_command_flag_cat(module_accessor);
-    ledge::get_command_flag_cat(module_accessor);
-    shield::get_command_flag_cat(module_accessor);
-    directional_influence::get_command_flag_cat(module_accessor);
-    reset::check_reset(module_accessor);
+    fast_fall::do_fast_fall(module_accessor);
+    ledge::do_ledge_option(module_accessor);
+    shield::handle_shield(module_accessor);
+    directional_influence::set_di(module_accessor);
+}
+
+#[skyline::from_offset(*OFFSET_FIGHTER_VTABLE_ON_INIT)]
+unsafe extern "C" fn fighter_vtable_on_init_inner(fighter: &mut smash::app::Fighter, param_2: u64);
+
+unsafe extern "C" fn fighter_vtable_on_init(fighter: &mut smash::app::Fighter, param_2: u64) {
+    fighter_vtable_on_init_inner(fighter, param_2);
+    reset::check_reset(&mut *fighter.battle_object.module_accessor);
 }
 
 /**
@@ -347,7 +352,7 @@ pub unsafe fn handle_req_quake(
     original!()(module_accessor, my_int)
 }
 
-pub static mut COMMON_PARAMS: *mut CommonParams = 0 as *mut _;
+pub static mut COMMON_PARAMS: *mut CommonParams = std::ptr::null_mut();
 
 fn params_main(params_info: &ParamsInfo<'_>) {
     if let Ok(common) = params_info.get::<CommonParams>() {
@@ -427,9 +432,8 @@ pub unsafe fn handle_add_damage(
 // This function already checks for training mode, so we don't need to check for training mode here
 #[skyline::hook(offset = *OFFSET_TRAINING_RESET_CHECK, inline)]
 unsafe fn lra_handle(ctx: &mut InlineCtx) {
-    let x8 = ctx.registers[8].x.as_mut();
     if !(read(&MENU).lra_reset.as_bool()) {
-        *x8 = 0;
+        ctx.registers[8].set_x(0);
     }
 }
 
@@ -437,8 +441,7 @@ unsafe fn lra_handle(ctx: &mut InlineCtx) {
 // One instruction after stale moves toggle register is set to 0
 #[skyline::hook(offset = *OFFSET_STALE, inline)]
 unsafe fn stale_handle(ctx: &mut InlineCtx) {
-    let x22 = ctx.registers[22].x.as_mut();
-    TRAINING_MENU_ADDR = (*x22) as *mut PauseMenu;
+    TRAINING_MENU_ADDR = ctx.registers[22].x() as *mut PauseMenu;
     (*TRAINING_MENU_ADDR).stale_move_toggle = 1;
 }
 
@@ -447,9 +450,8 @@ unsafe fn stale_handle(ctx: &mut InlineCtx) {
 #[skyline::hook(offset = *OFFSET_STALE_MENU, inline)]
 unsafe fn stale_menu_handle(ctx: &mut InlineCtx) {
     // Set the text pointer to where "mel_training_on" is located
-    let on_text_ptr = (getRegionAddress(Region::Text) as u64) + 0x42b315e;
-    let x1 = ctx.registers[1].x.as_mut();
-    *x1 = on_text_ptr;
+    let on_text_ptr = (getRegionAddress(Region::Text) as u64) + 0x42b415e;
+    ctx.registers[1].set_x(on_text_ptr);
 }
 
 #[skyline::hook(replace = SoundModule::play_se)] // hooked to prevent death sfx from playing when loading save states
@@ -759,8 +761,10 @@ pub unsafe fn handle_reused_ui(
     }
 
     if save_states::is_loading() {
-        let player_module_accessor = &mut *get_module_accessor(FighterId::Player);
-        let cpu_module_accessor = &mut *get_module_accessor(FighterId::CPU);
+        let player_module_accessor = &mut *try_get_module_accessor(FighterId::Player)
+            .expect("Could not get player module accessor in reused_ui");
+        let cpu_module_accessor = &mut *try_get_module_accessor(FighterId::CPU)
+            .expect("Could not get CPU module accessor in reused_ui");
         let player_fighter_kind = utility::get_kind(player_module_accessor);
         let cpu_fighter_kind = utility::get_kind(cpu_module_accessor);
         // If Little Mac is in the game and we're buffing him, set the meter to 100
@@ -865,7 +869,7 @@ pub fn training_mods() {
         );
         drop(item_manager_addr_lock);
 
-        add_hook(params_main).unwrap();
+        add_hook(params_main).expect("Could not find the params_hook plugin");
     }
 
     // Enable Custom Stages for Training Mode
@@ -873,13 +877,19 @@ pub fn training_mods() {
     //  from being set to false when we load the SSS in Training Mode
     skyline::patching::Patch::in_text(*OFFSET_SSS_TRAINING)
         .nop()
-        .unwrap();
+        .expect("Failed to nop OFFSET_SSS_TRAINING");
 
     println!(
         "Searching for STALE_MENU offset first! : {}",
         *OFFSET_STALE_MENU
     );
     println!("Searching for STALE offset second! : {}", *OFFSET_STALE);
+
+    println!("Patching global fighter vtable functions with our own!");
+    let _ = skyline::patching::Patch::in_text(OFFSET_FIGHTER_VTABLE_ON_INIT_ADDR)
+        .data(fighter_vtable_on_init as *const () as u64);
+    let _ = skyline::patching::Patch::in_text(OFFSET_FIGHTER_VTABLE_ON_FRAME_ADDR)
+        .data(fighter_vtable_on_frame as *const () as u64);
 
     skyline::install_hooks!(
         // Mash airdodge/jump
@@ -947,6 +957,7 @@ pub fn training_mods() {
     ptrainer::init();
     kirby::init();
     tech::init();
+    filesystem::init();
 
     #[cfg(debug_assertions)]
     debug::init();

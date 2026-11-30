@@ -87,7 +87,7 @@ pub fn allow_oos() -> bool {
     read(&MULTI_HIT_OFFSET) == 0
 }
 
-pub fn get_command_flag_cat(module_accessor: &mut app::BattleObjectModuleAccessor) {
+pub fn handle_shield(module_accessor: &mut app::BattleObjectModuleAccessor) {
     if !is_operation_cpu(module_accessor) {
         return;
     }
@@ -170,33 +170,21 @@ pub unsafe fn param_installer() {
         } else {
             // reset the game's shield_damage_mul back to what
             // it originally was at game boot.
-            common_params.shield_damage_mul = (*cached_shield_damage_mul_lock).unwrap();
+            common_params.shield_damage_mul = (*cached_shield_damage_mul_lock).expect(
+                "Something went wrong with the cached_shield_damage_mul in param_installer",
+            );
         }
     }
 }
 
-pub fn should_hold_shield(module_accessor: &mut app::BattleObjectModuleAccessor) -> bool {
-    // Don't let shield override input recording playback
-    unsafe {
-        if input_record::is_playback() || input_record::is_standby() {
-            return false;
-        }
-    }
-    // Mash shield
-    if mash::request_shield(module_accessor) {
-        return true;
-    }
-
+pub unsafe fn should_hold_shield(module_accessor: &mut app::BattleObjectModuleAccessor) -> bool {
     let shield_state = &read(&MENU).shield_state;
-
-    // We should hold shield if the state requires it
-    if unsafe { save_states::is_loading() }
-        || ![Shield::HOLD, Shield::INFINITE, Shield::CONSTANT].contains(shield_state)
-    {
-        return false;
-    }
-
-    true
+    !input_record::is_playback()
+        && !input_record::is_standby()
+        && !save_states::is_loading()
+        && !was_airborne(module_accessor)
+        && (mash::request_shield(module_accessor)
+            || [Shield::HOLD, Shield::INFINITE, Shield::CONSTANT].contains(shield_state))
 }
 
 #[skyline::hook(replace = smash::lua2cpp::L2CFighterCommon_sub_guard_cont)]

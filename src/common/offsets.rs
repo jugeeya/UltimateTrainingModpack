@@ -1,27 +1,33 @@
 // TODO!(Do all these need to be referenced by offset? Or do some of them have symbols?)
+// TODO!(Find a way to search for the offsets for the stale menu text (on_text_ptr) and camera manager address (on_cam_mgr_ptr))
 #![cfg_attr(rustfmt, rustfmt_skip)] // We want the assembly needles to stay in lines of four bytes each
 use crate::logging::*;
 use training_mod_sync::LazyLock;
 
 // Stolen from HDR who stole it from Arcropolis
 // https://github.com/HDR-Development/HewDraw-Remix/blob/dev/dynamic/src/util.rs
-pub fn byte_search<T: Eq>(needle: &[T]) -> Option<usize> {
-    let text = unsafe {
-        let start = skyline::hooks::getRegionAddress(skyline::hooks::Region::Text) as *const T;
-        let end = skyline::hooks::getRegionAddress(skyline::hooks::Region::Rodata) as *const T;
+pub fn byte_search(needle: &[u8]) -> (Option<usize>, Option<usize>) {
+    let haystack = unsafe {
+        let start = skyline::hooks::getRegionAddress(skyline::hooks::Region::Text) as *const u8;
+        let end = skyline::hooks::getRegionAddress(skyline::hooks::Region::Rodata) as *const u8;
         let length = end.offset_from(start) as usize;
         std::slice::from_raw_parts(start, length)
     };
-
-    text.windows(needle.len())
-        .position(|window| window == needle)
+    use memchr::memmem;
+    let first = memmem::find(haystack, needle);
+    let last = memmem::rfind(haystack, needle);
+    (first, last)
 }
 
 // Wrapper around byte_search() with some additional logging
 fn find_offset(name: &str, needle: &[u8]) -> Option<usize> {
     info!("Searching for {}", name);
     let offset_opt = byte_search(needle);
-    match offset_opt {
+    if offset_opt.0 != offset_opt.1 {
+        error!("Found multiple offsets for {}. Extend the bytecode to be more specific", name);
+        return None;
+    }
+    match offset_opt.0 {
         Some(offset) => {
             info!("Found offset for {} at {:#x}", name, offset);
             Some(offset)
@@ -55,7 +61,7 @@ static NEEDLE_GET_BATTLE_OBJECT_FROM_ID: &[u8] = &[
     0x08, 0x7c, 0x1c, 0x53,
     0x1f, 0x11, 0x00, 0x71,
     0x68, 0x07, 0x00, 0x54,
-    0x49, 0x08, 0x02, 0xf0,
+    0x69, 0x08, 0x02, 0x90,
     0x29, 0xd1, 0x07, 0x91,
     0x28, 0x79, 0xa8, 0xb8,
     0x08, 0x01, 0x09, 0x8b,
@@ -63,7 +69,7 @@ static NEEDLE_GET_BATTLE_OBJECT_FROM_ID: &[u8] = &[
 ];
 impl_offset!(GET_BATTLE_OBJECT_FROM_ID);
 
-// OFFSET_COPY_SETUP = 0xba0e60
+// OFFSET_COPY_SETUP = 0xba0e80
 static NEEDLE_COPY_SETUP: &[u8] = &[
     0xe8, 0x0f, 0x19, 0xfc,
     0xfc, 0x6f, 0x01, 0xa9,
@@ -73,10 +79,15 @@ static NEEDLE_COPY_SETUP: &[u8] = &[
     0xf4, 0x4f, 0x05, 0xa9,
     0xfd, 0x7b, 0x06, 0xa9,
     0xfd, 0x83, 0x01, 0x91,
+    0xff, 0x43, 0x17, 0xd1,
+    0x18, 0xa4, 0x40, 0xf9,
+    0xfa, 0x03, 0x03, 0x2a,
+    0x5f, 0x18, 0x00, 0x71,
+    0xc1, 0x02, 0x00, 0x54,
 ];
 impl_offset!(COPY_SETUP);
 
-// OFFSET_IS_VISIBLE_BACKSHIELD = 0x1655400
+// OFFSET_IS_VISIBLE_BACKSHIELD = 0x1655610
 static NEEDLE_IS_VISIBLE_BACKSHIELD: &[u8] = &[
     0xfd, 0x7b, 0xbf, 0xa9,
     0xfd, 0x03, 0x00, 0x91,
@@ -125,7 +136,7 @@ static NEEDLE_CHANGE_ACTIVE_CAMERA: &[u8] = &[
 ];
 impl_offset!(CHANGE_ACTIVE_CAMERA);
 
-// OFFSET_SET_TRAINING_FIXED_CAMERA_VALUES = 0x3158850
+// OFFSET_SET_TRAINING_FIXED_CAMERA_VALUES = 0x3158e00
 static NEEDLE_SET_TRAINING_FIXED_CAMERA_VALUES: &[u8] = &[
     0x01, 0xe4, 0x00, 0x2f,
     0x20, 0x00, 0xc0, 0x3d,
@@ -170,7 +181,7 @@ impl_offset!(CLOUD_ADD_LIMIT);
 // OFFSET_STALE_MENU = 0x13e88c0
 static NEEDLE_STALE_MENU: &[u8] = &[
     0xdf, 0x82, 0x2d, 0x39,
-    0xb3, 0x43, 0x8e, 0x94,
+    0x17, 0x46, 0x8e, 0x94,
     0x00, 0x1d, 0xa8, 0x4e,
     0xc0, 0xa2, 0x06, 0x91,
 ];
@@ -179,7 +190,7 @@ impl_offset!(STALE_MENU);
 // IMPORTANT! See above comment for STALE_MENU
 // OFFSET_STALE = 0x13e88c4
 static NEEDLE_STALE: &[u8] = &[
-    0xb3, 0x43, 0x8e, 0x94,
+    0x17, 0x46, 0x8e, 0x94,
     0x00, 0x1d, 0xa8, 0x4e,
     0xc0, 0xa2, 0x06, 0x91,
     0xdf, 0x22, 0x2f, 0x39,
@@ -199,7 +210,7 @@ static NEEDLE_PLAY_SE: &[u8] = &[
 ];
 impl_offset!(PLAY_SE);
 
-// OFFSET_CAN_FUTTOBI_BACK = 0x26105f0
+// OFFSET_CAN_FUTTOBI_BACK = 0x2610a40
 static NEEDLE_CAN_FUTTOBI_BACK: &[u8] = &[
     0x00, 0x07, 0x00, 0xb4,
     0x09, 0x04, 0x40, 0xf9,
@@ -243,7 +254,7 @@ static NEEDLE_OPCF: &[u8] = &[
 ];
 impl_offset!(OPCF);
 
-// OFFSET_FIM = 0x1750f70
+// OFFSET_FIM = 0x1750dd0
 static NEEDLE_FIM: &[u8] = &[
     0xff, 0x03, 0x02, 0xd1,
     0xf7, 0x23, 0x00, 0xf9,
@@ -267,17 +278,6 @@ static NEEDLE_SSS_TRAINING: &[u8] = &[
 ];
 impl_offset!(SSS_TRAINING);
 
-// OFFSET_GENERATE_ARTICLE_FOR_TARGET = 0x3d40c0
-static NEEDLE_GENERATE_ARTICLE_FOR_TARGET: &[u8] = &[
-    0xf4, 0x4f, 0xbe, 0xa9,
-    0xfd, 0x7b, 0x01, 0xa9,
-    0xfd, 0x43, 0x00, 0x91,
-    0xf3, 0x03, 0x03, 0x2a,
-    0x42, 0x00, 0x00, 0xb5,
-    0x02, 0x04, 0x40, 0xf9,
-];
-impl_offset!(GENERATE_ARTICLE_FOR_TARGET);
-
 // OFFSET_KIRBY_OPFF = 0xb971d0
 static NEEDLE_KIRBY_OPFF: &[u8] = &[
     0xff, 0x43, 0x02, 0xd1,
@@ -295,7 +295,7 @@ static NEEDLE_KIRBY_OPFF: &[u8] = &[
 ];
 impl_offset!(KIRBY_OPFF);
 
-// OFFSET_ACTIVATE_AUTONOMY = 0x34b6990
+// OFFSET_ACTIVATE_AUTONOMY = 0x34b6cd0
 static NEEDLE_ACTIVATE_AUTONOMY: &[u8] = &[
     0xf6, 0x57, 0xbd, 0xa9,
     0xf4, 0x4f, 0x01, 0xa9,
@@ -308,7 +308,7 @@ static NEEDLE_ACTIVATE_AUTONOMY: &[u8] = &[
 ];
 impl_offset!(ACTIVATE_AUTONOMY);
 
-// OFFSET_POKEMON_DECIDE = 0x34ce904
+// OFFSET_POKEMON_DECIDE = 0x34cec44
 static NEEDLE_POKEMON_DECIDE: &[u8] = &[
     0x28, 0x69, 0x2b, 0x38,
     0x48, 0x26, 0x8b, 0x52,
@@ -317,7 +317,7 @@ static NEEDLE_POKEMON_DECIDE: &[u8] = &[
 ];
 impl_offset!(POKEMON_DECIDE);
 
-// OFFSET_LAYOUT_ARC_MALLOC = 0x3773d74
+// OFFSET_LAYOUT_ARC_MALLOC = 0x3774704
 static NEEDLE_LAYOUT_ARC_MALLOC: &[u8] = &[
     0xe3, 0xe6, 0x06, 0x94,
     0xa0, 0x05, 0x00, 0xb4,
@@ -338,3 +338,28 @@ static NEEDLE_TRAINING_RESET_CHECK: &[u8] = &[
     0x2b, 0x0a, 0x00, 0x54,
 ];
 impl_offset!(TRAINING_RESET_CHECK);
+
+// OFFSET_FIGHTER_VTABLE_ON_INIT = 0x60dfa0
+static NEEDLE_FIGHTER_VTABLE_ON_INIT: &[u8] = &[
+    0xff, 0xc3, 0x04, 0xd1,
+    0xfc, 0x6f, 0x0d, 0xa9,
+    0xfa, 0x67, 0x0e, 0xa9,
+    0xf8, 0x5f, 0x0f, 0xa9,
+    0xf6, 0x57, 0x10, 0xa9,
+    0xf4, 0x4f, 0x11, 0xa9,
+    0xfd, 0x7b, 0x12, 0xa9,
+    0xfd, 0x83, 0x04, 0x91,
+    0x09, 0xa0, 0x41, 0x29,
+];
+impl_offset!(FIGHTER_VTABLE_ON_INIT);
+
+pub static OFFSET_FIGHTER_VTABLE_ON_INIT_ADDR: usize = 0x4f80240;
+
+// OFFSET_FIGHTER_VTABLE_ON_FRAME = 0x614630
+// static NEEDLE_FIGHTER_VTABLE_ON_FRAME: &[u8] = &[
+//     // TODO
+// ];
+// impl_offset!(FIGHTER_VTABLE_ON_FRAME);
+pub static OFFSET_FIGHTER_VTABLE_ON_FRAME: usize = 0x614630;
+
+pub static OFFSET_FIGHTER_VTABLE_ON_FRAME_ADDR: usize = 0x4f80568;

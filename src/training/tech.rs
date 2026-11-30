@@ -217,7 +217,7 @@ unsafe fn handle_ceil_tech(
     true
 }
 
-pub unsafe fn get_command_flag_cat(module_accessor: &mut BattleObjectModuleAccessor) {
+pub unsafe fn once_per_frame(module_accessor: &mut BattleObjectModuleAccessor) {
     if !is_operation_cpu(module_accessor) || read(&MENU).tech_state == TechFlags::empty() {
         return;
     }
@@ -352,7 +352,8 @@ pub unsafe fn hide_tech() {
     if !is_training_mode() || read(&MENU).tech_hide == OnOff::OFF {
         return;
     }
-    let module_accessor = get_module_accessor(FighterId::CPU);
+    let module_accessor = try_get_module_accessor(FighterId::CPU)
+        .expect("Could not get CPU module accessor in hide_tech");
     // Handle invisible tech animations
     let status = StatusModule::status_kind(module_accessor);
     let teching_statuses = [

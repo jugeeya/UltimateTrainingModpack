@@ -16,6 +16,7 @@ pub mod consts;
 pub mod dev_config;
 pub mod dialog;
 pub mod events;
+pub mod filesystem;
 pub mod input;
 pub mod menu;
 pub mod offsets;
@@ -80,10 +81,6 @@ pub unsafe fn try_get_battle_object(battle_object_id: u32) -> Option<&'static ap
     battle_object_ptr.as_ref()
 }
 
-pub fn get_module_accessor(fighter_id: FighterId) -> *mut app::BattleObjectModuleAccessor {
-    try_get_module_accessor(fighter_id).unwrap()
-}
-
 pub fn try_get_module_accessor(
     fighter_id: FighterId,
 ) -> Option<*mut app::BattleObjectModuleAccessor> {
@@ -140,6 +137,12 @@ pub fn is_airborne(module_accessor: &mut app::BattleObjectModuleAccessor) -> boo
     situation_kind == SITUATION_KIND_AIR
 }
 
+pub fn was_airborne(module_accessor: &mut app::BattleObjectModuleAccessor) -> bool {
+    let situation_kind = unsafe { StatusModule::prev_situation_kind(module_accessor) };
+
+    situation_kind == SITUATION_KIND_AIR
+}
+
 pub fn is_idle(module_accessor: &mut app::BattleObjectModuleAccessor) -> bool {
     let status_kind = unsafe { StatusModule::status_kind(module_accessor) };
 
@@ -158,7 +161,7 @@ pub fn is_in_footstool(module_accessor: &mut app::BattleObjectModuleAccessor) ->
     (*FIGHTER_STATUS_KIND_TREAD_DAMAGE..=*FIGHTER_STATUS_KIND_TREAD_FALL).contains(&status_kind)
 }
 
-pub fn is_shielding(module_accessor: *mut app::BattleObjectModuleAccessor) -> bool {
+pub fn is_shielding(module_accessor: &mut app::BattleObjectModuleAccessor) -> bool {
     let status_kind = unsafe { StatusModule::status_kind(module_accessor) };
 
     (*FIGHTER_STATUS_KIND_GUARD_ON..=*FIGHTER_STATUS_KIND_GUARD_DAMAGE).contains(&status_kind)
@@ -295,19 +298,28 @@ pub unsafe fn entry_count() -> i32 {
 }
 
 pub unsafe fn get_player_dmg_digits(p: FighterId) -> (u8, u8, u8, u8) {
-    let module_accessor = get_module_accessor(p);
-    let dmg = DamageModule::damage(module_accessor, 0);
-    let hundreds = dmg as u16 / 100;
-    let tens = (dmg as u16 - hundreds * 100) / 10;
-    let ones = (dmg as u16) - (hundreds * 100) - (tens * 10);
-    let dec = ((dmg * 10.0) as u16) - (hundreds * 1000) - (tens * 100) - ones * 10;
-    (hundreds as u8, tens as u8, ones as u8, dec as u8)
+    if let Some(module_accessor) = try_get_module_accessor(p) {
+        let dmg = DamageModule::damage(module_accessor, 0);
+        let hundreds = dmg as u16 / 100;
+        let tens = (dmg as u16 - hundreds * 100) / 10;
+        let ones = (dmg as u16) - (hundreds * 100) - (tens * 10);
+        let dec = ((dmg * 10.0) as u16) - (hundreds * 1000) - (tens * 100) - ones * 10;
+        (hundreds as u8, tens as u8, ones as u8, dec as u8)
+    } else {
+        // If we can't get the module accessor, return 0's
+        // This happens when background matchmaking finds a match and unloads the fighters
+        (0, 0, 0, 0)
+    }
 }
 
 pub unsafe fn get_fighter_distance() -> f32 {
-    let player_module_accessor = get_module_accessor(FighterId::Player);
-    if StatusModule::status_kind(player_module_accessor) == *FIGHTER_STATUS_KIND_NONE { return f32::MAX }
-    let cpu_module_accessor = get_module_accessor(FighterId::CPU);
+    let player_module_accessor = try_get_module_accessor(FighterId::Player)
+        .expect("Could not get player_module_accessor in get_fighter_distance");
+    if StatusModule::status_kind(player_module_accessor) == *FIGHTER_STATUS_KIND_NONE {
+        return f32::MAX;
+    }
+    let cpu_module_accessor = try_get_module_accessor(FighterId::CPU)
+        .expect("Could not get CPU module_accessor in get_fighter_distance");
     let player_pos = *PostureModule::pos(player_module_accessor);
     let cpu_pos = *PostureModule::pos(cpu_module_accessor);
     app::sv_math::vec3_distance(

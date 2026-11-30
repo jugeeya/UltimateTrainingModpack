@@ -4,7 +4,7 @@ use smash::phx::{Hash40, Vector3f};
 use smash::{app, hash40};
 
 use crate::button_config;
-use crate::common::{get_module_accessor, is_dead, is_operation_cpu};
+use crate::common::{filesystem, is_dead, is_operation_cpu, try_get_module_accessor};
 use crate::training::buff;
 use crate::training::character_specific::ice_climbers;
 use crate::training::character_specific::steve::{self, SteveState};
@@ -99,23 +99,16 @@ static LOADING_STATE_PLAYER: LazyLock<RwLock<LoadingState>> =
 static LOADING_STATE_CPU: LazyLock<RwLock<LoadingState>> =
     LazyLock::new(|| RwLock::new(LoadingState::default()));
 static SAVE_STATE_SLOTS: LazyLock<RwLock<SaveStateSlots>> = LazyLock::new(|| {
-    let save_state_slots = if let Ok(data) = std::fs::read_to_string(SAVE_STATES_TOML_PATH) {
-        info!("Previous save state settings found. Loading...");
-        toml::from_str::<SaveStateSlots>(&data).unwrap_or_default()
-    } else {
-        warn!("Could not load previous save state settings! Creating defaults...");
+    let save_state_slots = filesystem::read_toml(SAVE_STATES_TOML_PATH).unwrap_or_else(|error| {
+        warn!("Could not load previous save state settings! {error}");
         SaveStateSlots::default()
-    };
+    });
     info!("Initialized SAVE_STATE_SLOTS");
     RwLock::new(save_state_slots)
 });
 
 fn save_to_file() {
-    let save_state_slots = read(&SAVE_STATE_SLOTS);
-    let save_states_str = toml::to_string_pretty(&save_state_slots)
-        .expect("Error serializing save state information");
-    std::fs::write(SAVE_STATES_TOML_PATH, save_states_str)
-        .expect("Could not write save state information to file");
+    filesystem::write_toml(SAVE_STATES_TOML_PATH, &read(&SAVE_STATE_SLOTS));
 }
 
 fn roll_slot_to_load() {
@@ -496,12 +489,9 @@ unsafe fn create_save_state() {
         120,
     );
     info!("Saving save state slot {}...", idx + 1);
-    let player_boma = get_module_accessor(FighterId::Player)
-        .as_mut()
-        .expect("Could not get player_boma!");
-    let cpu_boma = get_module_accessor(FighterId::CPU)
-        .as_mut()
-        .expect("Could not get cpu_boma!");
+    let player_boma =
+        &mut *try_get_module_accessor(FighterId::Player).expect("Could not get player_boma!");
+    let cpu_boma = &mut *try_get_module_accessor(FighterId::CPU).expect("Could not get cpu_boma!");
     let player_save_state = SavedState::from_module_accessor(player_boma);
     let cpu_save_state = SavedState::from_module_accessor(cpu_boma);
     let mut save_state_slots = lock_write(&SAVE_STATE_SLOTS);

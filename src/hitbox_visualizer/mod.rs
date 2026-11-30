@@ -133,7 +133,7 @@ pub unsafe fn generate_hitbox_effects(
     }
 }
 
-pub unsafe fn get_command_flag_cat(module_accessor: &mut app::BattleObjectModuleAccessor) {
+pub unsafe fn once_per_frame(module_accessor: &mut app::BattleObjectModuleAccessor) {
     // Resume Effect AnimCMD incase we don't display hitboxes
     MotionAnimcmdModule::set_sleep_effect(module_accessor, false);
 
@@ -340,7 +340,7 @@ unsafe fn mod_handle_handle_set_rebound(
     }
 
     // only if we're not shielding
-    if is_shielding(module_accessor) {
+    if is_shielding(&mut *module_accessor) {
         return;
     }
 
