@@ -1,27 +1,53 @@
-use smash::app::lua_bind::*;
+use smash::app::{lua_bind::*, Item};
+use smash::cpp::l2c_value::LuaConst;
 use smash::lib::lua_const::*;
 use smash::phx::{Hash40, Vector3f};
 use smash::{app, hash40};
+use std::ptr;
 
 use crate::button_config;
 use crate::common::{filesystem, is_dead, is_operation_cpu, try_get_module_accessor};
 use crate::training::buff;
-use crate::training::character_specific::ice_climbers;
 use crate::training::character_specific::steve::{self, SteveState};
+use crate::training::character_specific::{ice_climbers, ptrainer};
 use crate::training::charge::{self, ChargeState};
 use crate::training::input_record;
 use crate::training::items;
 use crate::training::reset;
 use crate::training::ui::notifications;
-use crate::{get_stage_offset, info, stage_id, warn, MENU};
+use crate::{get_stage_offset, info, is_ptrainer, stage_id, warn, ITEM_MANAGER_ADDR, MENU};
 use training_mod_consts::{
-    get_random_float, get_random_int, CharacterItem, FighterId, OnOff, SaveDamage,
+    get_random_float, get_random_int, CharacterItem, FighterId, OnOff, RecordTrigger, SaveDamage,
     SaveStateMirroring, SAVE_STATES_TOML_PATH,
 };
 use training_mod_sync::*;
 
 use serde::{Deserialize, Serialize};
 use strum_macros::Display;
+
+const ARTICLE_ALLOWLIST: [(LuaConst, LuaConst); 9] = [
+    (
+        FIGHTER_KIND_MIIFIGHTER,
+        FIGHTER_MIIFIGHTER_GENERATE_ARTICLE_HAT,
+    ),
+    (
+        FIGHTER_KIND_MIISWORDSMAN,
+        FIGHTER_MIISWORDSMAN_GENERATE_ARTICLE_HAT,
+    ),
+    (
+        FIGHTER_KIND_MIIGUNNER,
+        FIGHTER_MIIGUNNER_GENERATE_ARTICLE_HAT,
+    ),
+    (FIGHTER_KIND_ROSETTA, FIGHTER_ROSETTA_GENERATE_ARTICLE_TICO),
+    (FIGHTER_KIND_PICKEL, FIGHTER_PICKEL_GENERATE_ARTICLE_TABLE),
+    (FIGHTER_KIND_ELIGHT, FIGHTER_ELIGHT_GENERATE_ARTICLE_ESWORD),
+    (FIGHTER_KIND_EFLAME, FIGHTER_EFLAME_GENERATE_ARTICLE_ESWORD),
+    (FIGHTER_KIND_PIKMIN, FIGHTER_PIKMIN_GENERATE_ARTICLE_PIKMIN),
+    (
+        FIGHTER_KIND_DUCKHUNT,
+        FIGHTER_DUCKHUNT_GENERATE_ARTICLE_RETICLE,
+    ),
+];
 
 #[derive(Serialize, Deserialize, PartialEq, Copy, Clone, Debug, Display, Default)]
 pub enum LoadingState {
@@ -30,11 +56,11 @@ pub enum LoadingState {
     WaitForAlive,
     WaitForPokemonSwitch,
     PosMove,
+    ApplyDamage,
+    ApplyItem,
+    ApplyCharge,
     WaitForCopyAbility,
     ApplyBuff,
-    ApplyDamage,
-    ApplyCharge,
-    ApplyItem,
     Finalize,
     #[default]
     NoAction,
@@ -112,13 +138,13 @@ fn save_to_file() {
 }
 
 fn roll_slot_to_load() {
+    let menu = read(&MENU);
     assign(
         &SLOT_TO_LOAD,
-        read(&MENU)
-            .save_slot_to_load
+        menu.save_slot_to_load
             .get_random()
             .into_idx()
-            .unwrap_or(0),
+            .unwrap_or_else(|| menu.save_slot_to_save.into_idx().unwrap_or(0)),
     );
 }
 
@@ -149,18 +175,22 @@ fn next_loading_state(is_cpu: bool) {
         KillPlayer => WaitForAlive,
         WaitForAlive => WaitForPokemonSwitch,
         WaitForPokemonSwitch => PosMove,
-        PosMove => WaitForCopyAbility,
+        PosMove => ApplyDamage,
+        ApplyDamage => ApplyItem,
+        ApplyItem => ApplyCharge,
+        ApplyCharge => WaitForCopyAbility,
         WaitForCopyAbility => ApplyBuff,
-        ApplyBuff => ApplyDamage,
-        ApplyDamage => ApplyCharge,
-        ApplyCharge => ApplyItem,
-        ApplyItem => Finalize,
-        Finalize => NoAction,
-        NoAction => BeginLoad,
+        ApplyBuff => Finalize,
+        Finalize => Finalize,
+        NoAction => NoAction,
     };
 }
 
 pub unsafe fn once_per_frame_per_fighter(module_accessor: &mut app::BattleObjectModuleAccessor) {
+    if read(&MENU).save_state_enable == OnOff::OFF {
+        return;
+    }
+
     if create_save_state_condition() {
         create_save_state()
     } else {
@@ -197,6 +227,7 @@ unsafe fn process_load_save_state(module_accessor: &mut app::BattleObjectModuleA
             next_loading_state(is_cpu);
         }
         KillPlayer => {
+            on_ptrainer_death(module_accessor);
             if !is_dead(module_accessor) {
                 StatusModule::change_status_force(module_accessor, *FIGHTER_STATUS_KIND_DEAD, true);
                 // Don't need to kill nana here, she dies when popo dies
@@ -205,19 +236,28 @@ unsafe fn process_load_save_state(module_accessor: &mut app::BattleObjectModuleA
             }
         }
         WaitForAlive => {
-            if let Some(nana_boma) = nana_boma_opt {
-                // Wait for both icies to become alive
-                if !is_dead(module_accessor) && !is_dead(nana_boma.as_mut().unwrap()) {
-                    next_loading_state(is_cpu);
+            on_ptrainer_death(module_accessor);
+            let fighter_alive = !is_dead(module_accessor);
+            let nana_alive = nana_boma_opt
+                .map(|nana_boma| !is_dead(&mut *nana_boma))
+                .unwrap_or(true);
+            if fighter_alive && nana_alive {
+                on_death(app::utility::get_kind(module_accessor), module_accessor);
+                if is_ptrainer(module_accessor) {
+                    WorkModule::on_flag(
+                        ptrainer::get_ptrainer_module_accessor(module_accessor),
+                        *WEAPON_PTRAINER_PTRAINER_INSTANCE_WORK_ID_FLAG_ENABLE_CHANGE_POKEMON,
+                    );
                 }
-            } else {
-                if !is_dead(module_accessor) {
-                    next_loading_state(is_cpu);
-                }
+                next_loading_state(is_cpu);
             }
         }
         WaitForPokemonSwitch => {
-            next_loading_state(is_cpu);
+            if !is_ptrainer(module_accessor)
+                || ptrainer::is_switched(ptrainer::get_ptrainer_module_accessor(module_accessor))
+            {
+                next_loading_state(is_cpu);
+            }
         }
         PosMove => {
             SoundModule::stop_all_sound(module_accessor);
@@ -243,30 +283,35 @@ unsafe fn process_load_save_state(module_accessor: &mut app::BattleObjectModuleA
             let lr = mirror_state * save_state.lr;
             PostureModule::set_pos(module_accessor, &pos);
             PostureModule::set_lr(module_accessor, lr);
-            correct_status(module_accessor, save_state.situation_kind);
-            if let Some(nana_boma) = nana_boma_opt {
-                PostureModule::set_pos(nana_boma.as_mut().unwrap(), &pos);
-                PostureModule::set_lr(nana_boma.as_mut().unwrap(), lr);
-                correct_status(nana_boma.as_mut().unwrap(), save_state.situation_kind);
+            let fighter_ready = correct_status(module_accessor, save_state.situation_kind);
+            let nana_ready = if let Some(nana_boma) = nana_boma_opt {
+                let nana_boma = &mut *nana_boma;
+                PostureModule::set_pos(nana_boma, &pos);
+                PostureModule::set_lr(nana_boma, lr);
+                correct_status(nana_boma, save_state.situation_kind)
+            } else {
+                true
+            };
+            if !fighter_ready || !nana_ready {
+                return;
             }
             next_loading_state(is_cpu);
         }
         WaitForCopyAbility => {
-            next_loading_state(is_cpu);
+            if app::utility::get_kind(module_accessor) != *FIGHTER_KIND_KIRBY
+                || !WorkModule::is_flag(module_accessor, 0x20000104)
+            {
+                next_loading_state(is_cpu);
+            }
         }
         ApplyBuff => {
             if buff::is_buffable(module_accessor) {
-                if buff::handle_buffs(module_accessor) {
-                    // returns true when done buffing fighter
-                    buff::restart_buff(module_accessor);
-                    next_loading_state(is_cpu);
-                } else {
-                    // Still in the process of applying buffs
-                    // Don't move on to the next loading state
+                if !buff::handle_buffs(module_accessor) {
+                    return;
                 }
-            } else {
-                next_loading_state(is_cpu);
+                buff::restart_buff(module_accessor);
             }
+            next_loading_state(is_cpu);
         }
         ApplyDamage => {
             if !is_cpu {
@@ -329,7 +374,29 @@ unsafe fn process_load_save_state(module_accessor: &mut app::BattleObjectModuleA
             next_loading_state(is_cpu);
         }
         Finalize => {
-            next_loading_state(is_cpu);
+            if read(&LOADING_STATE_PLAYER) != Finalize || read(&LOADING_STATE_CPU) != Finalize {
+                return;
+            }
+            let cpu_boma = &mut *try_get_module_accessor(FighterId::CPU)
+                .expect("Could not get CPU module accessor in save state finalization");
+            SoundModule::play_se_no3d(
+                cpu_boma,
+                Hash40::new("se_system_position_reset"),
+                true,
+                true,
+            );
+            let menu = read(&MENU);
+            if menu.record_trigger.contains(&RecordTrigger::SAVESTATE) {
+                input_record::lockout_record();
+            } else if read(&SAVE_STATE_SLOTS).player[read(&SLOT_TO_LOAD)].situation_kind
+                != SITUATION_KIND_CLIFF
+            {
+                if let Some(slot) = menu.save_state_playback.get_random().into_idx() {
+                    input_record::playback(Some(slot));
+                }
+            }
+            assign(&LOADING_STATE_PLAYER, NoAction);
+            assign(&LOADING_STATE_CPU, NoAction);
         }
         NoAction => {
             if should_begin_load(module_accessor) {
@@ -371,14 +438,104 @@ pub fn is_killing() -> bool {
 }
 
 pub fn get_charge_state(module_accessor: &mut app::BattleObjectModuleAccessor) -> ChargeState {
-    // TODO!()
-    ChargeState::default()
+    let slots = read(&SAVE_STATE_SLOTS);
+    let slot = read(&SLOT_TO_LOAD);
+    if is_operation_cpu(module_accessor) {
+        slots.cpu[slot].charge
+    } else {
+        slots.player[slot].charge
+    }
 }
 
-pub fn end_copy_ability(module_accessor: &mut app::BattleObjectModuleAccessor) {}
+pub fn end_copy_ability(module_accessor: &mut app::BattleObjectModuleAccessor) {
+    let is_cpu = is_operation_cpu(module_accessor);
+    let state = if is_cpu {
+        read(&LOADING_STATE_CPU)
+    } else {
+        read(&LOADING_STATE_PLAYER)
+    };
+    if state == WaitForCopyAbility {
+        next_loading_state(is_cpu);
+    }
+}
 
-pub fn get_state_pokemon(module_accessor: &mut app::BattleObjectModuleAccessor) -> u32 {
-    0
+pub unsafe fn get_state_pokemon(
+    ptrainer_module_accessor: &mut app::BattleObjectModuleAccessor,
+) -> u32 {
+    let pokemon_module_accessor = ptrainer::get_pokemon_module_accessor(ptrainer_module_accessor);
+    let cpu_module_accessor = try_get_module_accessor(FighterId::CPU)
+        .expect("Could not get CPU module accessor in get_state_pokemon");
+    let slots = read(&SAVE_STATE_SLOTS);
+    let slot = read(&SLOT_TO_LOAD);
+    let fighter_kind = if ptr::eq(pokemon_module_accessor, cpu_module_accessor) {
+        slots.cpu[slot].fighter_kind
+    } else {
+        slots.player[slot].fighter_kind
+    };
+    (fighter_kind - *FIGHTER_KIND_PZENIGAME) as u32
+}
+
+unsafe fn on_ptrainer_death(module_accessor: &mut app::BattleObjectModuleAccessor) {
+    if !is_ptrainer(module_accessor) {
+        return;
+    }
+    let ptrainer_module_accessor = ptrainer::get_ptrainer_module_accessor(module_accessor);
+    WorkModule::off_flag(
+        ptrainer_module_accessor,
+        *WEAPON_PTRAINER_PTRAINER_INSTANCE_WORK_ID_FLAG_ENABLE_CHANGE_POKEMON,
+    );
+    MotionModule::set_rate(ptrainer_module_accessor, 1000.0);
+    if let Some(masterball) = ptrainer::get_ptrainer_mball_module_accessor(ptrainer_module_accessor)
+    {
+        MotionModule::set_rate(masterball, 1000.0);
+        ArticleModule::set_visibility_whole(
+            ptrainer_module_accessor,
+            *WEAPON_PTRAINER_PTRAINER_GENERATE_ARTICLE_MBALL,
+            false,
+            app::ArticleOperationTarget(*ARTICLE_OPE_TARGET_ALL),
+        );
+    }
+}
+
+unsafe fn on_death(fighter_kind: i32, module_accessor: &mut app::BattleObjectModuleAccessor) {
+    SoundModule::stop_all_sound(module_accessor);
+    for article_idx in 0..=0x25 {
+        if ARTICLE_ALLOWLIST
+            .iter()
+            .any(|allowed| allowed.0 == fighter_kind && allowed.1 == article_idx)
+        {
+            continue;
+        }
+        if ArticleModule::is_exist(module_accessor, article_idx) {
+            let article = ArticleModule::get_article(module_accessor, article_idx);
+            let object_id = Article::get_battle_object_id(article);
+            ArticleModule::remove_exist_object_id(module_accessor, object_id as u32);
+        }
+    }
+    let item_mgr = *(read(&ITEM_MANAGER_ADDR) as *mut *mut app::ItemManager);
+    for item_idx in 0..ItemManager::get_num_of_active_item_all(item_mgr) {
+        let item = ItemManager::get_active_item(item_mgr, item_idx);
+        if item != 0 {
+            let object_id = app::lua_bind::Item::get_battle_object_id(item as *mut Item);
+            ItemManager::remove_item_from_id(item_mgr, object_id as u32);
+        }
+    }
+    MotionAnimcmdModule::set_sleep(module_accessor, true);
+    SoundModule::pause_se_all(module_accessor, true);
+    ControlModule::stop_rumble(module_accessor, true);
+    SoundModule::stop_all_sound(module_accessor);
+    SlowModule::clear_whole(module_accessor);
+    CameraModule::zoom_out(module_accessor, 0);
+    EffectModule::kill_kind(
+        module_accessor,
+        Hash40::new("sys_bg_criticalhit"),
+        false,
+        false,
+    );
+    EffectModule::remove_screen(module_accessor, Hash40::new("bg_criticalhit"), 0);
+    for quake_kind in *CAMERA_QUAKE_KIND_NONE..=*CAMERA_QUAKE_KIND_MAX {
+        CameraModule::stop_quake(module_accessor, quake_kind);
+    }
 }
 
 fn adjust_ledge_pos(pos: &mut Vector3f, fighter_kind: i32, situation_kind: i32) {
@@ -480,6 +637,7 @@ fn create_save_state_condition() -> bool {
 }
 
 unsafe fn create_save_state() {
+    assign(&MIRROR_STATE, 1.0);
     let save_slot_to_save = read(&MENU).save_slot_to_save;
     let idx = save_slot_to_save.into_idx().unwrap_or(0);
     notifications::clear_notification("Save State");
@@ -530,19 +688,23 @@ unsafe fn create_save_state() {
 unsafe fn correct_status(
     module_accessor: &mut app::BattleObjectModuleAccessor,
     situation_kind: i32,
-) {
+) -> bool {
     let status = StatusModule::status_kind(module_accessor);
     if situation_kind == SITUATION_KIND_GROUND && status != FIGHTER_STATUS_KIND_WAIT {
         StatusModule::change_status_request(module_accessor, *FIGHTER_STATUS_KIND_WAIT, false);
+        false
     } else if situation_kind == SITUATION_KIND_AIR && status != FIGHTER_STATUS_KIND_FALL {
         StatusModule::change_status_request(module_accessor, *FIGHTER_STATUS_KIND_FALL, false);
+        false
     } else if situation_kind == SITUATION_KIND_CLIFF
         && status != FIGHTER_STATUS_KIND_FALL
         && status != FIGHTER_STATUS_KIND_CLIFF_CATCH_MOVE
         && status != FIGHTER_STATUS_KIND_CLIFF_CATCH
     {
         StatusModule::change_status_request(module_accessor, *FIGHTER_STATUS_KIND_FALL, false);
+        false
     } else {
+        true
     }
 }
 
