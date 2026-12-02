@@ -116,11 +116,24 @@ pub unsafe fn handle_get_command_flag_cat(
 unsafe extern "C" fn fighter_vtable_on_frame_inner(fighter: &mut smash::app::Fighter);
 
 unsafe extern "C" fn fighter_vtable_on_frame(fighter: &mut smash::app::Fighter) {
+    let was_loading = save_states::is_loading();
+    if was_loading && is_training_mode() {
+        save_states::advance_active_load(&mut *fighter.battle_object.module_accessor);
+    }
     fighter_vtable_on_frame_inner(fighter);
-    once_per_frame_per_fighter(&mut *fighter.battle_object.module_accessor);
+    once_per_frame_per_fighter(&mut *fighter.battle_object.module_accessor, was_loading);
 }
 
-fn once_per_frame_per_fighter(module_accessor: &mut BattleObjectModuleAccessor) {
+#[skyline::hook(offset = *OFFSET_GROUND_COLLISION_LANDING)]
+unsafe fn handle_ground_collision_landing(
+    ground_collision_info: *mut save_states::GroundCollisionInfo,
+    ground_collision: u64,
+) {
+    save_states::restore_collision_history(ground_collision_info);
+    original!()(ground_collision_info, ground_collision);
+}
+
+fn once_per_frame_per_fighter(module_accessor: &mut BattleObjectModuleAccessor, was_loading: bool) {
     unsafe {
         // Must run outside training mode to restore shield_damage_mul
         shield::param_installer();
@@ -147,7 +160,9 @@ fn once_per_frame_per_fighter(module_accessor: &mut BattleObjectModuleAccessor) 
 
         combo::once_per_frame(module_accessor);
         hitbox_visualizer::once_per_frame(module_accessor);
-        save_states::once_per_frame_per_fighter(module_accessor);
+        if !was_loading {
+            save_states::once_per_frame_per_fighter(module_accessor);
+        }
         tech::once_per_frame(module_accessor);
         clatter::handle_clatter(module_accessor);
     }
@@ -899,6 +914,7 @@ pub fn training_mods() {
         .data(fighter_vtable_on_frame as *const () as u64);
 
     skyline::install_hooks!(
+        handle_ground_collision_landing,
         // Mash airdodge/jump
         handle_get_command_flag_cat,
         // Hold/Infinite shield
