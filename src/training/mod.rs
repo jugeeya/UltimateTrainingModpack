@@ -121,6 +121,10 @@ unsafe extern "C" fn fighter_vtable_on_frame(fighter: &mut smash::app::Fighter) 
         save_states::advance_active_load(&mut *fighter.battle_object.module_accessor);
     }
     fighter_vtable_on_frame_inner(fighter);
+    if was_loading && is_training_mode() {
+        // Nana's update lifts her during placement; move her before the later collision pass.
+        save_states::advance_nana_load_after_frame(&mut *fighter.battle_object.module_accessor);
+    }
     once_per_frame_per_fighter(&mut *fighter.battle_object.module_accessor, was_loading);
 }
 

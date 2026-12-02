@@ -221,8 +221,14 @@ pub unsafe fn once_per_frame_per_fighter(module_accessor: &mut app::BattleObject
 }
 
 pub unsafe fn advance_active_load(module_accessor: &mut app::BattleObjectModuleAccessor) {
-    if read(&MENU).save_state_enable == OnOff::ON {
+    if read(&MENU).save_state_enable == OnOff::ON && !ice_climbers::is_nana(module_accessor) {
         process_load_save_state(module_accessor);
+    }
+}
+
+pub unsafe fn advance_nana_load_after_frame(module_accessor: &mut app::BattleObjectModuleAccessor) {
+    if read(&MENU).save_state_enable == OnOff::ON && ice_climbers::is_nana(module_accessor) {
+        process_nana_load(module_accessor);
     }
 }
 
@@ -291,10 +297,6 @@ unsafe fn wait_for_alive(module_accessor: &mut app::BattleObjectModuleAccessor) 
 }
 
 unsafe fn process_load_save_state(module_accessor: &mut app::BattleObjectModuleAccessor) {
-    if ice_climbers::is_nana(module_accessor) {
-        process_nana_load(module_accessor);
-        return;
-    }
     let is_cpu = is_operation_cpu(module_accessor);
     let slot_to_load = read(&SLOT_TO_LOAD);
     let save_state = if is_cpu {
