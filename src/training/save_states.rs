@@ -185,14 +185,6 @@ fn roll_mirror_state() {
     );
 }
 
-fn set_loading_state(is_cpu: bool, state: LoadingState) {
-    if is_cpu {
-        assign(&LOADING_STATE_CPU, state);
-    } else {
-        assign(&LOADING_STATE_PLAYER, state);
-    }
-}
-
 fn next_loading_state(is_cpu: bool) {
     let mut loading_state = if is_cpu {
         lock_write(&LOADING_STATE_CPU)
@@ -310,171 +302,162 @@ unsafe fn process_load_save_state(module_accessor: &mut app::BattleObjectModuleA
     } else {
         read(&SAVE_STATE_SLOTS).player[slot_to_load]
     };
-    // Advance immediate steps together; position moves return for a game frame.
-    loop {
-        let loading_state = if is_cpu {
-            read_clone(&LOADING_STATE_CPU)
-        } else {
-            read_clone(&LOADING_STATE_PLAYER)
-        };
-        match loading_state {
-            BeginLoad => {
-                if is_cpu {
-                    reset::on_reset();
-                }
-                next_loading_state(is_cpu);
+    let loading_state = if is_cpu {
+        read_clone(&LOADING_STATE_CPU)
+    } else {
+        read_clone(&LOADING_STATE_PLAYER)
+    };
+    match loading_state {
+        BeginLoad => {
+            if is_cpu {
+                reset::on_reset();
             }
-            KillPlayer => {
-                on_ptrainer_death(module_accessor);
-                if !is_dead(module_accessor) {
-                    StatusModule::change_status_force(
-                        module_accessor,
-                        *FIGHTER_STATUS_KIND_DEAD,
-                        true,
-                    );
-                    return;
-                }
-                next_loading_state(is_cpu);
-            }
-            WaitForAlive => {
-                if !wait_for_alive(module_accessor) {
-                    return;
-                }
-                next_loading_state(is_cpu);
-            }
-            WaitForPokemonSwitch => {
-                if is_ptrainer(module_accessor)
-                    && !ptrainer::is_switched(ptrainer::get_ptrainer_module_accessor(
-                        module_accessor,
-                    ))
-                {
-                    return;
-                }
-                next_loading_state(is_cpu);
-            }
-            PosMove => {
-                move_to_saved_position(module_accessor, save_state);
-                next_loading_state(is_cpu);
+            next_loading_state(is_cpu);
+        }
+        KillPlayer => {
+            on_ptrainer_death(module_accessor);
+            if !is_dead(module_accessor) {
+                StatusModule::change_status_force(module_accessor, *FIGHTER_STATUS_KIND_DEAD, true);
                 return;
             }
-            NanaPosMove => {
-                if ice_climbers::is_popo(module_accessor) {
-                    if ice_climbers::try_get_nana_boma(module_accessor).is_some() {
-                        return;
-                    }
-                    warn!(
-                        "Save state Nana unavailable: side={} state={} slot={}",
-                        if is_cpu { "cpu" } else { "player" },
-                        loading_state,
-                        slot_to_load + 1,
-                    );
-                }
-                set_loading_state(is_cpu, ApplyDamage);
+            next_loading_state(is_cpu);
+        }
+        WaitForAlive => {
+            if !wait_for_alive(module_accessor) {
+                return;
             }
-            WaitForCopyAbility => {
-                if app::utility::get_kind(module_accessor) == *FIGHTER_KIND_KIRBY
-                    && WorkModule::is_flag(module_accessor, 0x20000104)
-                {
+            next_loading_state(is_cpu);
+        }
+        WaitForPokemonSwitch => {
+            if is_ptrainer(module_accessor)
+                && !ptrainer::is_switched(ptrainer::get_ptrainer_module_accessor(module_accessor))
+            {
+                return;
+            }
+            next_loading_state(is_cpu);
+        }
+        PosMove => {
+            move_to_saved_position(module_accessor, save_state);
+            next_loading_state(is_cpu);
+            return;
+        }
+        NanaPosMove => {
+            if ice_climbers::is_popo(module_accessor) {
+                if ice_climbers::try_get_nana_boma(module_accessor).is_some() {
                     return;
                 }
-                next_loading_state(is_cpu);
-            }
-            ApplyBuff => {
-                if buff::is_buffable(module_accessor) {
-                    if !buff::handle_buffs(module_accessor) {
-                        return;
-                    }
-                    buff::restart_buff(module_accessor);
-                }
-                next_loading_state(is_cpu);
-            }
-            ApplyDamage => {
-                if !is_cpu {
-                    match read(&MENU).save_damage_player {
-                        SaveDamage::SAVED => {
-                            set_damage(module_accessor, save_state.percent);
-                        }
-                        SaveDamage::RANDOM => {
-                            let pct: f32 = get_random_float(
-                                read(&MENU).save_damage_limits_player.LOWER as f32,
-                                read(&MENU).save_damage_limits_player.UPPER as f32,
-                            );
-                            set_damage(module_accessor, pct);
-                        }
-                        SaveDamage::DEFAULT => {}
-                        _ => panic!(
-                            "Invalid value in save_states()::save_damage_player: {}",
-                            read(&MENU).save_damage_player
-                        ),
-                    }
-                } else {
-                    match read(&MENU).save_damage_cpu {
-                        SaveDamage::SAVED => {
-                            set_damage(module_accessor, save_state.percent);
-                        }
-                        SaveDamage::RANDOM => {
-                            let pct: f32 = get_random_float(
-                                read(&MENU).save_damage_limits_cpu.UPPER as f32,
-                                read(&MENU).save_damage_limits_cpu.LOWER as f32,
-                            );
-                            set_damage(module_accessor, pct);
-                        }
-                        SaveDamage::DEFAULT => {}
-                        _ => panic!(
-                            "Invalid value in save_states()::save_damage_cpu: {}",
-                            read(&MENU).save_damage_cpu
-                        ),
-                    }
-                }
-                next_loading_state(is_cpu);
-            }
-            ApplyCharge => {
-                let fighter_kind = app::utility::get_kind(module_accessor);
-                if save_state.fighter_kind == fighter_kind {
-                    charge::handle_charge(module_accessor, fighter_kind, save_state.charge);
-                }
-
-                if let Some(steve_state) = save_state.steve_state {
-                    steve::load_steve_state(module_accessor, steve_state);
-                }
-                next_loading_state(is_cpu);
-            }
-            ApplyItem => {
-                let item = read(&MENU).character_item;
-                if !is_cpu && item != CharacterItem::NONE {
-                    items::apply_item(item);
-                }
-                next_loading_state(is_cpu);
-            }
-            Finalize => {
-                if read(&LOADING_STATE_PLAYER) != Finalize || read(&LOADING_STATE_CPU) != Finalize {
-                    return;
-                }
-                let cpu_boma = &mut *try_get_module_accessor(FighterId::CPU)
-                    .expect("Could not get CPU module accessor in save state finalization");
-                SoundModule::play_se_no3d(
-                    cpu_boma,
-                    Hash40::new("se_system_position_reset"),
-                    true,
-                    true,
+                warn!(
+                    "Save state Nana unavailable: side={} state={} slot={}",
+                    if is_cpu { "cpu" } else { "player" },
+                    loading_state,
+                    slot_to_load + 1,
                 );
-                let menu = read(&MENU);
-                if menu.record_trigger.contains(&RecordTrigger::SAVESTATE) {
-                    input_record::lockout_record();
-                } else if read(&SAVE_STATE_SLOTS).player[read(&SLOT_TO_LOAD)].situation_kind
-                    != SITUATION_KIND_CLIFF
-                {
-                    if let Some(slot) = menu.save_state_playback.get_random().into_idx() {
-                        input_record::playback(Some(slot));
-                    }
+            }
+            next_loading_state(is_cpu);
+        }
+        WaitForCopyAbility => {
+            if app::utility::get_kind(module_accessor) == *FIGHTER_KIND_KIRBY
+                && WorkModule::is_flag(module_accessor, 0x20000104)
+            {
+                return;
+            }
+            next_loading_state(is_cpu);
+        }
+        ApplyBuff => {
+            if buff::is_buffable(module_accessor) {
+                if !buff::handle_buffs(module_accessor) {
+                    return;
                 }
-                assign(&LOADING_STATE_PLAYER, NoAction);
-                assign(&LOADING_STATE_CPU, NoAction);
+                buff::restart_buff(module_accessor);
+            }
+            next_loading_state(is_cpu);
+        }
+        ApplyDamage => {
+            if !is_cpu {
+                match read(&MENU).save_damage_player {
+                    SaveDamage::SAVED => {
+                        set_damage(module_accessor, save_state.percent);
+                    }
+                    SaveDamage::RANDOM => {
+                        let pct: f32 = get_random_float(
+                            read(&MENU).save_damage_limits_player.LOWER as f32,
+                            read(&MENU).save_damage_limits_player.UPPER as f32,
+                        );
+                        set_damage(module_accessor, pct);
+                    }
+                    SaveDamage::DEFAULT => {}
+                    _ => panic!(
+                        "Invalid value in save_states()::save_damage_player: {}",
+                        read(&MENU).save_damage_player
+                    ),
+                }
+            } else {
+                match read(&MENU).save_damage_cpu {
+                    SaveDamage::SAVED => {
+                        set_damage(module_accessor, save_state.percent);
+                    }
+                    SaveDamage::RANDOM => {
+                        let pct: f32 = get_random_float(
+                            read(&MENU).save_damage_limits_cpu.UPPER as f32,
+                            read(&MENU).save_damage_limits_cpu.LOWER as f32,
+                        );
+                        set_damage(module_accessor, pct);
+                    }
+                    SaveDamage::DEFAULT => {}
+                    _ => panic!(
+                        "Invalid value in save_states()::save_damage_cpu: {}",
+                        read(&MENU).save_damage_cpu
+                    ),
+                }
+            }
+            next_loading_state(is_cpu);
+        }
+        ApplyCharge => {
+            let fighter_kind = app::utility::get_kind(module_accessor);
+            if save_state.fighter_kind == fighter_kind {
+                charge::handle_charge(module_accessor, fighter_kind, save_state.charge);
+            }
+
+            if let Some(steve_state) = save_state.steve_state {
+                steve::load_steve_state(module_accessor, steve_state);
+            }
+            next_loading_state(is_cpu);
+        }
+        ApplyItem => {
+            let item = read(&MENU).character_item;
+            if !is_cpu && item != CharacterItem::NONE {
+                items::apply_item(item);
+            }
+            next_loading_state(is_cpu);
+        }
+        Finalize => {
+            if read(&LOADING_STATE_PLAYER) != Finalize || read(&LOADING_STATE_CPU) != Finalize {
                 return;
             }
-            NoAction => {
-                return;
+            let cpu_boma = &mut *try_get_module_accessor(FighterId::CPU)
+                .expect("Could not get CPU module accessor in save state finalization");
+            SoundModule::play_se_no3d(
+                cpu_boma,
+                Hash40::new("se_system_position_reset"),
+                true,
+                true,
+            );
+            let menu = read(&MENU);
+            if menu.record_trigger.contains(&RecordTrigger::SAVESTATE) {
+                input_record::lockout_record();
+            } else if read(&SAVE_STATE_SLOTS).player[read(&SLOT_TO_LOAD)].situation_kind
+                != SITUATION_KIND_CLIFF
+            {
+                if let Some(slot) = menu.save_state_playback.get_random().into_idx() {
+                    input_record::playback(Some(slot));
+                }
             }
+            assign(&LOADING_STATE_PLAYER, NoAction);
+            assign(&LOADING_STATE_CPU, NoAction);
+            return;
+        }
+        NoAction => {
+            return;
         }
     }
 }
