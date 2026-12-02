@@ -175,7 +175,7 @@ fn roll_mirror_state() {
         &MIRROR_STATE,
         match read(&MENU).save_state_mirroring {
             SaveStateMirroring::NONE => 1.0,
-            SaveStateMirroring::ALTERNATE => -1.0 * mirror_state,
+            SaveStateMirroring::ALTERNATE => -mirror_state,
             SaveStateMirroring::RANDOM => ([-1.0, 1.0])[get_random_int(2) as usize],
             _ => panic!(
                 "Invalid value in should_mirror: {}",
@@ -305,16 +305,15 @@ unsafe fn process_load_save_state(module_accessor: &mut app::BattleObjectModuleA
         read(&SAVE_STATE_SLOTS).player[slot_to_load]
     };
     let loading_state = if is_cpu {
-        read_clone(&LOADING_STATE_CPU)
+        read(&LOADING_STATE_CPU)
     } else {
-        read_clone(&LOADING_STATE_PLAYER)
+        read(&LOADING_STATE_PLAYER)
     };
     match loading_state {
         BeginLoad => {
             if is_cpu {
                 reset::on_reset();
             }
-            next_loading_state(is_cpu);
         }
         KillPlayer => {
             on_ptrainer_death(module_accessor);
@@ -322,13 +321,11 @@ unsafe fn process_load_save_state(module_accessor: &mut app::BattleObjectModuleA
                 StatusModule::change_status_force(module_accessor, *FIGHTER_STATUS_KIND_DEAD, true);
                 return;
             }
-            next_loading_state(is_cpu);
         }
         WaitForAlive => {
             if !wait_for_alive(module_accessor) {
                 return;
             }
-            next_loading_state(is_cpu);
         }
         WaitForPokemonSwitch => {
             if is_ptrainer(module_accessor)
@@ -336,12 +333,9 @@ unsafe fn process_load_save_state(module_accessor: &mut app::BattleObjectModuleA
             {
                 return;
             }
-            next_loading_state(is_cpu);
         }
         PosMove => {
             move_to_saved_position(module_accessor, save_state);
-            next_loading_state(is_cpu);
-            return;
         }
         NanaPosMove => {
             if ice_climbers::is_popo(module_accessor) {
@@ -355,64 +349,50 @@ unsafe fn process_load_save_state(module_accessor: &mut app::BattleObjectModuleA
                     slot_to_load + 1,
                 );
             }
-            next_loading_state(is_cpu);
-        }
-        WaitForCopyAbility => {
-            if app::utility::get_kind(module_accessor) == *FIGHTER_KIND_KIRBY
-                && WorkModule::is_flag(module_accessor, 0x20000104)
-            {
-                return;
-            }
-            next_loading_state(is_cpu);
-        }
-        ApplyBuff => {
-            if buff::is_buffable(module_accessor) {
-                if !buff::handle_buffs(module_accessor) {
-                    return;
-                }
-                buff::restart_buff(module_accessor);
-            }
-            next_loading_state(is_cpu);
         }
         ApplyDamage => {
-            if !is_cpu {
-                match read(&MENU).save_damage_player {
-                    SaveDamage::SAVED => {
-                        set_damage(module_accessor, save_state.percent);
-                    }
-                    SaveDamage::RANDOM => {
-                        let pct: f32 = get_random_float(
-                            read(&MENU).save_damage_limits_player.LOWER as f32,
-                            read(&MENU).save_damage_limits_player.UPPER as f32,
-                        );
-                        set_damage(module_accessor, pct);
-                    }
-                    SaveDamage::DEFAULT => {}
-                    _ => panic!(
-                        "Invalid value in save_states()::save_damage_player: {}",
-                        read(&MENU).save_damage_player
-                    ),
-                }
+            let damage_mode = if is_cpu {
+                read(&MENU).save_damage_cpu
             } else {
-                match read(&MENU).save_damage_cpu {
-                    SaveDamage::SAVED => {
-                        set_damage(module_accessor, save_state.percent);
-                    }
-                    SaveDamage::RANDOM => {
-                        let pct: f32 = get_random_float(
+                read(&MENU).save_damage_player
+            };
+            match damage_mode {
+                SaveDamage::SAVED => set_damage(module_accessor, save_state.percent),
+                SaveDamage::RANDOM => {
+                    let (min, max) = if is_cpu {
+                        (
                             read(&MENU).save_damage_limits_cpu.UPPER as f32,
                             read(&MENU).save_damage_limits_cpu.LOWER as f32,
+                        )
+                    } else {
+                        (
+                            read(&MENU).save_damage_limits_player.LOWER as f32,
+                            read(&MENU).save_damage_limits_player.UPPER as f32,
+                        )
+                    };
+                    set_damage(module_accessor, get_random_float(min, max));
+                }
+                SaveDamage::DEFAULT => {}
+                _ => {
+                    if is_cpu {
+                        panic!(
+                            "Invalid value in save_states()::save_damage_cpu: {}",
+                            read(&MENU).save_damage_cpu
                         );
-                        set_damage(module_accessor, pct);
+                    } else {
+                        panic!(
+                            "Invalid value in save_states()::save_damage_player: {}",
+                            read(&MENU).save_damage_player
+                        );
                     }
-                    SaveDamage::DEFAULT => {}
-                    _ => panic!(
-                        "Invalid value in save_states()::save_damage_cpu: {}",
-                        read(&MENU).save_damage_cpu
-                    ),
                 }
             }
-            next_loading_state(is_cpu);
+        }
+        ApplyItem => {
+            let item = read(&MENU).character_item;
+            if !is_cpu && item != CharacterItem::NONE {
+                items::apply_item(item);
+            }
         }
         ApplyCharge => {
             let fighter_kind = app::utility::get_kind(module_accessor);
@@ -423,14 +403,21 @@ unsafe fn process_load_save_state(module_accessor: &mut app::BattleObjectModuleA
             if let Some(steve_state) = save_state.steve_state {
                 steve::load_steve_state(module_accessor, steve_state);
             }
-            next_loading_state(is_cpu);
         }
-        ApplyItem => {
-            let item = read(&MENU).character_item;
-            if !is_cpu && item != CharacterItem::NONE {
-                items::apply_item(item);
+        WaitForCopyAbility => {
+            if app::utility::get_kind(module_accessor) == *FIGHTER_KIND_KIRBY
+                && WorkModule::is_flag(module_accessor, 0x20000104)
+            {
+                return;
             }
-            next_loading_state(is_cpu);
+        }
+        ApplyBuff => {
+            if buff::is_buffable(module_accessor) {
+                if !buff::handle_buffs(module_accessor) {
+                    return;
+                }
+                buff::restart_buff(module_accessor);
+            }
         }
         Finalize => {
             if read(&LOADING_STATE_PLAYER) != Finalize || read(&LOADING_STATE_CPU) != Finalize {
@@ -462,14 +449,15 @@ unsafe fn process_load_save_state(module_accessor: &mut app::BattleObjectModuleA
             return;
         }
     }
+    next_loading_state(is_cpu);
 }
 
 unsafe fn process_nana_load(module_accessor: &mut app::BattleObjectModuleAccessor) {
     let is_cpu = is_operation_cpu(module_accessor);
     let loading_state = if is_cpu {
-        read_clone(&LOADING_STATE_CPU)
+        read(&LOADING_STATE_CPU)
     } else {
-        read_clone(&LOADING_STATE_PLAYER)
+        read(&LOADING_STATE_PLAYER)
     };
     if loading_state != NanaPosMove {
         return;
@@ -765,8 +753,8 @@ unsafe fn create_save_state() {
     let player_save_state = SavedState::from_module_accessor(player_boma);
     let cpu_save_state = SavedState::from_module_accessor(cpu_boma);
     let mut save_state_slots = lock_write(&SAVE_STATE_SLOTS);
-    (*save_state_slots).player[idx] = player_save_state;
-    (*save_state_slots).cpu[idx] = cpu_save_state;
+    save_state_slots.player[idx] = player_save_state;
+    save_state_slots.cpu[idx] = cpu_save_state;
     drop(save_state_slots);
 
     let zeros = Vector3f {
@@ -794,7 +782,6 @@ unsafe fn create_save_state() {
     info!("Committing save states to file");
     save_to_file();
     info!("Done saving states.");
-    return;
 }
 
 unsafe fn correct_status(
@@ -804,12 +791,11 @@ unsafe fn correct_status(
     let status = StatusModule::status_kind(module_accessor);
     if situation_kind == SITUATION_KIND_GROUND && status != FIGHTER_STATUS_KIND_WAIT {
         StatusModule::change_status_request(module_accessor, *FIGHTER_STATUS_KIND_WAIT, false);
-    } else if situation_kind == SITUATION_KIND_AIR && status != FIGHTER_STATUS_KIND_FALL {
-        StatusModule::change_status_request(module_accessor, *FIGHTER_STATUS_KIND_FALL, false);
-    } else if situation_kind == SITUATION_KIND_CLIFF
-        && status != FIGHTER_STATUS_KIND_FALL
-        && status != FIGHTER_STATUS_KIND_CLIFF_CATCH_MOVE
-        && status != FIGHTER_STATUS_KIND_CLIFF_CATCH
+    } else if (situation_kind == SITUATION_KIND_AIR && status != FIGHTER_STATUS_KIND_FALL)
+        || (situation_kind == SITUATION_KIND_CLIFF
+            && status != FIGHTER_STATUS_KIND_FALL
+            && status != FIGHTER_STATUS_KIND_CLIFF_CATCH_MOVE
+            && status != FIGHTER_STATUS_KIND_CLIFF_CATCH)
     {
         StatusModule::change_status_request(module_accessor, *FIGHTER_STATUS_KIND_FALL, false);
     }
@@ -818,7 +804,7 @@ unsafe fn correct_status(
 unsafe fn set_damage(module_accessor: &mut app::BattleObjectModuleAccessor, damage: f32) {
     DamageModule::heal(
         module_accessor,
-        -1.0 * DamageModule::damage(module_accessor, 0),
+        -DamageModule::damage(module_accessor, 0),
         0,
     );
     DamageModule::add_damage(module_accessor, damage, 0);

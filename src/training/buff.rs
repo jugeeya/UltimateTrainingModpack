@@ -63,9 +63,7 @@ pub fn get_buff_rem(module_accessor: &mut app::BattleObjectModuleAccessor) -> us
     }
 }
 
-pub unsafe fn handle_buffs(
-    module_accessor: &mut app::BattleObjectModuleAccessor,
-) -> bool {
+pub unsafe fn handle_buffs(module_accessor: &mut app::BattleObjectModuleAccessor) -> bool {
     // Future Enhancements:
     // - Remove startup effects on buffs (Flash of Limit, Wii Fit's flash, Shulk's occasional Jump Art smoke, etc.)
     // - Ensure IS_BUFFING_CPU && IS_BUFFING_PLAYER are set to false on leaving training mode
