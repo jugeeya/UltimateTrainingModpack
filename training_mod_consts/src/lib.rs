@@ -53,7 +53,9 @@ pub struct TrainingModpackMenu {
     pub save_damage_limits_player: DamagePercent,
     pub save_state_autoload: OnOff,
     pub save_state_enable: OnOff,
+    #[serde(alias = "save_state_slot")]
     pub save_slot_to_save: SaveStateSlot,
+    #[serde(alias = "randomize_slots")]
     pub save_slot_to_load: SaveStateSlot,
     pub save_state_mirroring: SaveStateMirroring,
     pub save_state_playback: PlaybackSlot,
@@ -801,4 +803,24 @@ pub unsafe fn create_app<'a>() -> App<'a> {
     }
 
     overall_menu
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn old_save_slot_keys_load_with_current_menu_names() {
+        let mut menu = serde_json::to_value(BASE_MENU).unwrap();
+        let fields = menu.as_object_mut().unwrap();
+        let save_slot = fields.remove("save_slot_to_save").unwrap();
+        let load_slot = fields.remove("save_slot_to_load").unwrap();
+        fields.insert("save_state_slot".to_string(), save_slot.clone());
+        fields.insert("randomize_slots".to_string(), load_slot.clone());
+
+        let restored: TrainingModpackMenu = serde_json::from_value(menu).unwrap();
+        let serialized = serde_json::to_value(restored).unwrap();
+        assert_eq!(serialized["save_slot_to_save"], save_slot);
+        assert_eq!(serialized["save_slot_to_load"], load_slot);
+    }
 }
