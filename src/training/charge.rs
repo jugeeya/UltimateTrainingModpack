@@ -134,11 +134,9 @@ unsafe fn apply_revenge_effects(module_accessor: &mut app::BattleObjectModuleAcc
     }
 }
 
-pub unsafe fn get_charge(
-    module_accessor: &mut app::BattleObjectModuleAccessor,
-    fighter_kind: i32,
-) -> ChargeState {
+pub unsafe fn get_charge(module_accessor: &mut app::BattleObjectModuleAccessor) -> ChargeState {
     let charge_state = ChargeState::default();
+    let fighter_kind = app::utility::get_kind(module_accessor);
     // Mario FLUDD
     if fighter_kind == FIGHTER_KIND_MARIO {
         let my_charge = WorkModule::get_int(

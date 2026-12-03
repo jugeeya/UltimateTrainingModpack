@@ -22,6 +22,28 @@ pub struct SteveState {
     pub shovel_durability: f32,
 }
 
+impl Default for SteveState {
+    fn default() -> Self {
+        SteveState {
+            mat_g1: 36,
+            mat_wood: 18,
+            mat_stone: 0,
+            mat_iron: 3,
+            mat_gold: 0,
+            mat_redstone: 2,
+            mat_diamond: 0,
+            sword_mat: 1 as char,
+            sword_durability: 25.0,
+            axe_mat: 1 as char,
+            axe_durability: 70.0,
+            pick_mat: 1 as char,
+            pick_durability: 70.0,
+            shovel_mat: 1 as char,
+            shovel_durability: 70.0,
+        }
+    }
+}
+
 fn is_steve(module_accessor: &mut app::BattleObjectModuleAccessor) -> bool {
     let fighter_id;
     unsafe {

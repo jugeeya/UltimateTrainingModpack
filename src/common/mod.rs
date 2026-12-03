@@ -1,3 +1,5 @@
+use std::collections::HashMap;
+
 use smash::app::{self, lua_bind::*, utility};
 use smash::hash40;
 use smash::lib::lua_const::*;
@@ -26,9 +28,30 @@ pub static ITEM_MANAGER_ADDR: RwLock<usize> = RwLock::new(0);
 pub static STAGE_MANAGER_ADDR: RwLock<usize> = RwLock::new(0);
 pub static mut TRAINING_MENU_ADDR: *mut PauseMenu = core::ptr::null_mut();
 
+#[cfg(not(feature = "outside_training_mode"))]
 extern "C" {
     #[link_name = "\u{1}_ZN3app9smashball16is_training_modeEv"]
     pub fn is_training_mode() -> bool;
+}
+
+#[cfg(feature = "outside_training_mode")]
+pub fn is_training_mode() -> bool {
+    true
+}
+
+extern "C" {
+    #[link_name = "\u{1}_ZN3app14sv_information8stage_idEv"]
+    pub fn stage_id() -> i32;
+}
+
+pub fn get_stage_offset(stage_id: i32) -> f32 {
+    let offsets: HashMap<i32, f32> = HashMap::from([
+        (*StageID::Animal_Village, 1.195),
+        (*StageID::Animal_City, 1.448),
+        (*StageID::Yoshi_Island, -1.053),
+    ]);
+
+    *offsets.get(&stage_id).unwrap_or(&0.0)
 }
 
 #[repr(C)]
