@@ -403,16 +403,18 @@ pub unsafe fn hide_tech() {
 pub unsafe fn handle_fighter_req_quake_pos(
     module_accessor: &mut BattleObjectModuleAccessor,
     quake_kind: i32,
+    pos: *const Vector3f,
 ) -> u64 {
     if !is_training_mode() || !is_operation_cpu(&mut *module_accessor) {
-        return original!()(module_accessor, quake_kind);
+        return original!()(module_accessor, quake_kind, pos);
     }
+
     let status = StatusModule::status_kind(module_accessor);
     if status == FIGHTER_STATUS_KIND_DOWN && read(&MENU).tech_hide == OnOff::ON {
-        // We're hiding techs, prevent mistech quake from giving away missed tech
-        return original!()(module_accessor, *CAMERA_QUAKE_KIND_NONE);
+        return original!()(module_accessor, *CAMERA_QUAKE_KIND_NONE, pos);
     }
-    original!()(module_accessor, quake_kind)
+
+    original!()(module_accessor, quake_kind, pos)
 }
 
 // Zoom in the Fixed Camera view while this is on to set up a good situation for practice
