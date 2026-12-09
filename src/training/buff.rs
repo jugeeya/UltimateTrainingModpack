@@ -63,11 +63,7 @@ pub fn get_buff_rem(module_accessor: &mut app::BattleObjectModuleAccessor) -> us
     }
 }
 
-pub unsafe fn handle_buffs(
-    module_accessor: &mut app::BattleObjectModuleAccessor,
-    fighter_kind: i32,
-    status: i32,
-) -> bool {
+pub unsafe fn handle_buffs(module_accessor: &mut app::BattleObjectModuleAccessor) -> bool {
     // Future Enhancements:
     // - Remove startup effects on buffs (Flash of Limit, Wii Fit's flash, Shulk's occasional Jump Art smoke, etc.)
     // - Ensure IS_BUFFING_CPU && IS_BUFFING_PLAYER are set to false on leaving training mode
@@ -79,6 +75,8 @@ pub unsafe fn handle_buffs(
     CameraModule::stop_quake(module_accessor, *CAMERA_QUAKE_KIND_S); // stops Monado Art quake
 
     let menu_vec = read(&MENU).buff_state;
+    let fighter_kind = app::utility::get_kind(module_accessor);
+    let status = StatusModule::status_kind(module_accessor);
 
     if fighter_kind == *FIGHTER_KIND_BRAVE {
         return buff_hero(module_accessor, status);
@@ -432,4 +430,19 @@ unsafe fn buff_minmin(module_accessor: &mut app::BattleObjectModuleAccessor) -> 
         false,
     );
     true
+}
+
+pub unsafe fn is_buffable(module_accessor: &mut app::BattleObjectModuleAccessor) -> bool {
+    [
+        *FIGHTER_KIND_BRAVE,
+        *FIGHTER_KIND_CLOUD,
+        *FIGHTER_KIND_JACK,
+        *FIGHTER_KIND_LITTLEMAC,
+        *FIGHTER_KIND_EDGE,
+        *FIGHTER_KIND_WIIFIT,
+        *FIGHTER_KIND_SHULK,
+        *FIGHTER_KIND_TANTAN,
+        *FIGHTER_KIND_WARIO,
+    ]
+    .contains(&app::utility::get_kind(module_accessor))
 }
