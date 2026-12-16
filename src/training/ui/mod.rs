@@ -7,7 +7,7 @@ use smash::ui2d::{SmashPane, SmashTextBox};
 use training_mod_consts::{OnOff, MENU};
 
 use crate::common::menu::QUICK_MENU_ACTIVE;
-use crate::common::offsets::{OFFSET_DRAW, OFFSET_LAYOUT_ARC_MALLOC};
+use crate::common::offsets::{OFFSET_DRAW, OFFSET_LAYOUT_ANIMATE, OFFSET_LAYOUT_ARC_MALLOC};
 use crate::common::{is_ready_go, is_training_mode};
 #[cfg(feature = "layout_arc_from_file")]
 use crate::consts::LAYOUT_ARC_PATH;
@@ -86,6 +86,25 @@ pub unsafe fn handle_draw(layout: *mut Layout, draw_info: u64, cmd_buffer: u64) 
     }
 
     original!()(layout, draw_info, cmd_buffer);
+}
+
+/// The game's own Training Mode menu has 88 option parts using this layout. The game animates them every frame,
+/// even while the menu is closed. None of the modpack's own layouts use this name.
+const VANILLA_MENU_OPTION_LAYOUT: &[u8] = b"info_training_btn0_03_itemsw";
+
+/// Called once per frame for every layout, including the parts inside other layouts, to advance its animations.
+/// Skips the vanilla menu's options while that menu is closed. They carry on from where they were when it opens.
+#[skyline::hook(offset = *OFFSET_LAYOUT_ANIMATE)]
+pub unsafe fn handle_layout_animate(layout: *mut Layout, step: f32) {
+    let layout_name = std::ffi::CStr::from_ptr((*layout).layout_name as *const _).to_bytes();
+    if layout_name == VANILLA_MENU_OPTION_LAYOUT
+        && is_training_mode()
+        && !read(&menu::VANILLA_MENU_ACTIVE)
+    {
+        return;
+    }
+
+    original!()(layout, step)
 }
 
 // Allocate a static amount of memory that Smash isn't allowed to deallocate,
@@ -198,5 +217,5 @@ impl PaneExt for Pane {
 }
 
 pub fn init() {
-    skyline::install_hooks!(handle_draw, handle_layout_arc_malloc);
+    skyline::install_hooks!(handle_draw, handle_layout_animate, handle_layout_arc_malloc);
 }
