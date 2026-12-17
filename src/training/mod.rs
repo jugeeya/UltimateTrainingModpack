@@ -182,7 +182,7 @@ unsafe extern "C" fn fighter_vtable_on_init_inner(fighter: &mut smash::app::Figh
 
 unsafe extern "C" fn fighter_vtable_on_init(fighter: &mut smash::app::Fighter, param_2: u64) {
     fighter_vtable_on_init_inner(fighter, param_2);
-    if !is_training_mode() {
+    if is_training_mode() {
         reset::check_reset(&mut *fighter.battle_object.module_accessor);
     }
 }
