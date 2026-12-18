@@ -204,6 +204,9 @@ fn _combo_passes(p1_controller: Controller, combo: ButtonCombo) -> bool {
         }
 
         let combo_keys = get_combo_keys(combo).to_vec();
+        if combo_keys.len() == 1 {
+            return button_mapping(combo_keys[0], p1_controller.style, p1_controller.just_down);
+        }
         let mut this_combo_passes = false;
 
         for hold_button in combo_keys.iter() {
