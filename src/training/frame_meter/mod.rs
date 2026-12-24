@@ -5,11 +5,12 @@ use super::combo;
 use crate::common::{is_in_hitstun, menu::QUICK_MENU_ACTIVE, try_get_module_accessor};
 use skyline::nn::ui2d::{Pane, ResColor};
 use smash::app::{
-    lua_bind::{AttackModule, MotionModule, StatusModule, StopModule},
+    lua_bind::{AttackModule, MotionModule, StatusModule, StopModule, WorkModule},
     BattleObjectModuleAccessor,
 };
 use smash::lib::lua_const::{
-    COLLISION_KIND_MASK_HIT, FIGHTER_STATUS_KIND_GUARD, FIGHTER_STATUS_KIND_GUARD_DAMAGE,
+    COLLISION_KIND_MASK_HIT, FIGHTER_INSTANCE_WORK_ID_INT_HIT_STOP_SLOW_FRAME,
+    FIGHTER_STATUS_KIND_GUARD, FIGHTER_STATUS_KIND_GUARD_DAMAGE,
 };
 use smash::ui2d::SmashPane;
 use std::sync::atomic::{AtomicBool, Ordering};
@@ -20,7 +21,7 @@ use training_mod_sync::*;
 struct ActiveFrame {
     motion: u64,
     frame: f32,
-    hitting: bool,
+    slow: bool,
 }
 static LAST_ACTIVE: RwLock<[Option<ActiveFrame>; 2]> = RwLock::new([None; 2]);
 static PENDING: AtomicBool = AtomicBool::new(false);
@@ -47,15 +48,18 @@ unsafe fn classify(
         let active = ActiveFrame {
             motion: MotionModule::motion_kind(fighter),
             frame: MotionModule::frame(fighter),
-            hitting: AttackModule::is_infliction(fighter, *COLLISION_KIND_MASK_HIT),
+            slow: WorkModule::get_int(fighter, *FIGHTER_INSTANCE_WORK_ID_INT_HIT_STOP_SLOW_FRAME)
+                > 0,
         };
         *previous = Some(active);
         // Direct hits can advance the motion fractionally while the collision
-        // is frozen. is_infliction only spans contact, unlike is_infliction_status.
+        // is frozen. Use the hit-stop slowdown counter during these frames.
         let frozen = last.is_some_and(|prior| {
             prior.motion == active.motion
-                && (prior.frame == active.frame
-                    || (prior.hitting && active.hitting)
+                && ((prior.slow && active.slow)
+                    || prior.frame == active.frame
+                    || (prior.frame.floor() == active.frame.floor()
+                        && AttackModule::is_infliction_status(fighter, *COLLISION_KIND_MASK_HIT))
                     || StopModule::is_hit(fighter))
         });
         return if frozen {
