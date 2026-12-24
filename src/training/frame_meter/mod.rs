@@ -5,40 +5,63 @@ use super::combo;
 use crate::common::{is_in_hitstun, menu::QUICK_MENU_ACTIVE, try_get_module_accessor};
 use skyline::nn::ui2d::{Pane, ResColor};
 use smash::app::{
-    lua_bind::{AttackModule, StatusModule, StopModule},
+    lua_bind::{AttackModule, MotionModule, StatusModule, StopModule},
     BattleObjectModuleAccessor,
 };
-use smash::lib::lua_const::FIGHTER_STATUS_KIND_GUARD_DAMAGE;
+use smash::lib::lua_const::{FIGHTER_STATUS_KIND_GUARD, FIGHTER_STATUS_KIND_GUARD_DAMAGE};
 use smash::ui2d::SmashPane;
+use std::sync::atomic::{AtomicBool, Ordering};
 use training_mod_consts::{FighterId, OnOff, MENU};
 use training_mod_sync::*;
 
+type ActiveFrame = (u64, f32);
+static LAST_ACTIVE: RwLock<[Option<ActiveFrame>; 2]> = RwLock::new([None; 2]);
+static PENDING: AtomicBool = AtomicBool::new(false);
 static HISTORY: RwLock<History> = RwLock::new(History::EMPTY);
 static LAST_DRAW: RwLock<Option<History>> = RwLock::new(None);
 static CELL_NAMES: LazyLock<Vec<String>> =
     LazyLock::new(|| (0..2 * WIDTH).map(|i| format!("FM{i}")).collect());
 
 pub(super) fn reset() {
+    PENDING.store(false, Ordering::Relaxed);
+    assign(&LAST_ACTIVE, [None; 2]);
     assign(&HISTORY, History::EMPTY);
 }
 
-unsafe fn classify(fighter: &mut BattleObjectModuleAccessor) -> State {
+unsafe fn classify(
+    fighter: &mut BattleObjectModuleAccessor,
+    previous: &mut Option<ActiveFrame>,
+) -> State {
+    let status = StatusModule::status_kind(fighter);
+    let last = previous.take();
+    if (0..8).any(|id| AttackModule::is_attack(fighter, id, false)) {
+        // The attacker's hitbox can persist throughout hitlag even when
+        // is_stop is false. Count the contact frame once, then show the freeze.
+        let active = (
+            MotionModule::motion_kind(fighter),
+            MotionModule::frame(fighter),
+        );
+        *previous = Some(active);
+        return if last == *previous {
+            State::Stopped
+        } else {
+            State::Active
+        };
+    }
     if StopModule::is_stop(fighter) {
         State::Stopped
-    } else if StatusModule::status_kind(fighter) == *FIGHTER_STATUS_KIND_GUARD_DAMAGE {
+    } else if status == *FIGHTER_STATUS_KIND_GUARD_DAMAGE {
         State::Shieldstun
     } else if is_in_hitstun(fighter) {
         State::Hitstun
-    } else if (0..8).any(|id| AttackModule::is_attack(fighter, id, false)) {
-        State::Active
-    } else if combo::is_actionable(fighter) {
+    } else if status == *FIGHTER_STATUS_KIND_GUARD || combo::is_actionable(fighter) {
         State::Ready
     } else {
         State::Busy
     }
 }
 
-pub(super) unsafe fn sample(fighter: &mut BattleObjectModuleAccessor, loading: bool) {
+pub(super) unsafe fn begin_frame(fighter: &mut BattleObjectModuleAccessor, loading: bool) {
     if read(&MENU).frame_meter != OnOff::ON {
         return;
     }
@@ -49,10 +72,19 @@ pub(super) unsafe fn sample(fighter: &mut BattleObjectModuleAccessor, loading: b
     if loading {
         return reset();
     }
+    // Fighter callbacks precede attack scripts. Read after scripts, when the HUD
+    // draws, or finish the previous tick here if the game skipped a draw.
+    if PENDING.swap(true, Ordering::Relaxed) {
+        record(fighter);
+    }
+}
+
+unsafe fn record(cpu: &mut BattleObjectModuleAccessor) {
     let Some(player) = try_get_module_accessor(FighterId::Player).and_then(|p| p.as_mut()) else {
         return reset();
     };
-    let pair = [classify(player), classify(fighter)];
+    let mut last = lock_write(&LAST_ACTIVE);
+    let pair = [classify(player, &mut last[0]), classify(cpu, &mut last[1])];
     lock_write(&HISTORY).push(pair);
 }
 
@@ -78,6 +110,14 @@ pub(super) unsafe fn draw(root: &Pane) {
         meter.set_visible(false);
         reset();
         return;
+    }
+    // Repeated draws during frame advance must not consume additional columns.
+    if PENDING.swap(false, Ordering::Relaxed) {
+        if let Some(cpu) = try_get_module_accessor(FighterId::CPU).and_then(|p| p.as_mut()) {
+            record(cpu);
+        } else {
+            reset();
+        }
     }
     let visible = menu.hud == OnOff::ON && !read(&QUICK_MENU_ACTIVE);
     let was_visible = meter.flags & 1 != 0;

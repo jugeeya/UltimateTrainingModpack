@@ -163,7 +163,7 @@ fn once_per_frame_per_fighter(module_accessor: &mut BattleObjectModuleAccessor, 
             tech::hide_tech();
         }
 
-        frame_meter::sample(module_accessor, was_loading);
+        frame_meter::begin_frame(module_accessor, was_loading);
         combo::once_per_frame(module_accessor);
         hitbox_visualizer::once_per_frame(module_accessor);
         if !was_loading {
