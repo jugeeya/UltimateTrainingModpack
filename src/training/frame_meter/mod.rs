@@ -2,19 +2,19 @@ mod history;
 
 use self::history::{History, State, WIDTH};
 use super::combo;
-use crate::common::{
-    is_in_hitstun, is_in_shieldstun, menu::QUICK_MENU_ACTIVE, try_get_module_accessor,
-};
+use crate::common::{is_in_hitstun, menu::QUICK_MENU_ACTIVE, try_get_module_accessor};
 use skyline::nn::ui2d::{Pane, ResColor};
 use smash::app::{
-    lua_bind::{AttackModule, StopModule},
+    lua_bind::{AttackModule, StatusModule, StopModule},
     BattleObjectModuleAccessor,
 };
+use smash::lib::lua_const::FIGHTER_STATUS_KIND_GUARD_DAMAGE;
 use smash::ui2d::SmashPane;
 use training_mod_consts::{FighterId, OnOff, MENU};
 use training_mod_sync::*;
 
 static HISTORY: RwLock<History> = RwLock::new(History::EMPTY);
+static LAST_DRAW: RwLock<Option<History>> = RwLock::new(None);
 static CELL_NAMES: LazyLock<Vec<String>> =
     LazyLock::new(|| (0..2 * WIDTH).map(|i| format!("FM{i}")).collect());
 
@@ -25,7 +25,7 @@ pub(super) fn reset() {
 unsafe fn classify(fighter: &mut BattleObjectModuleAccessor) -> State {
     if StopModule::is_stop(fighter) {
         State::Stopped
-    } else if is_in_shieldstun(fighter) {
+    } else if StatusModule::status_kind(fighter) == *FIGHTER_STATUS_KIND_GUARD_DAMAGE {
         State::Shieldstun
     } else if is_in_hitstun(fighter) {
         State::Hitstun
@@ -58,12 +58,12 @@ pub(super) unsafe fn sample(fighter: &mut BattleObjectModuleAccessor, loading: b
 
 fn color(state: State) -> ResColor {
     let (r, g, b) = match state {
-        State::Empty => (36, 40, 52),
-        State::Ready => (64, 222, 132),
-        State::Busy => (68, 144, 252),
-        State::Active => (255, 74, 72),
-        State::Hitstun => (255, 207, 52),
-        State::Shieldstun => (189, 104, 255),
+        State::Empty => (9, 11, 16),
+        State::Ready => (0, 188, 36),
+        State::Busy => (4, 55, 255),
+        State::Active => (255, 7, 3),
+        State::Hitstun => (255, 178, 0),
+        State::Shieldstun => (134, 9, 255),
         State::Stopped => (255, 255, 255),
     };
     ResColor { r, g, b, a: 255 }
@@ -80,16 +80,37 @@ pub(super) unsafe fn draw(root: &Pane) {
         return;
     }
     let visible = menu.hud == OnOff::ON && !read(&QUICK_MENU_ACTIVE);
+    let was_visible = meter.flags & 1 != 0;
     meter.set_visible(visible);
     if !visible {
         return;
     }
 
+    // Repaint after a HUD reload or visibility change. Never retain game pointers.
     let history = read(&HISTORY);
+    let previous = lock_write(&LAST_DRAW).replace(history);
+    let previous = previous.filter(|_| was_visible);
+    if let Some(back) = meter.find_pane_by_name_recursive("FMBack") {
+        let material = &mut *back.as_picture().material;
+        let black = ResColor {
+            r: 0,
+            g: 0,
+            b: 0,
+            a: 255,
+        };
+        material.set_black_res_color(black);
+        material.set_white_res_color(black);
+    }
     for (i, name) in CELL_NAMES.iter().enumerate() {
+        let state = history.frames[i % WIDTH][i / WIDTH];
+        if previous
+            .as_ref()
+            .is_some_and(|last| last.frames[i % WIDTH][i / WIDTH] == state)
+        {
+            continue;
+        }
         if let Some(cell) = meter.find_pane_by_name_recursive(name) {
             let material = &mut *cell.as_picture().material;
-            let state = history.frames[i % WIDTH][i / WIDTH];
             material.set_black_res_color(color(state));
             material.set_white_res_color(color(state));
         }
