@@ -8,13 +8,20 @@ use smash::app::{
     lua_bind::{AttackModule, MotionModule, StatusModule, StopModule},
     BattleObjectModuleAccessor,
 };
-use smash::lib::lua_const::{FIGHTER_STATUS_KIND_GUARD, FIGHTER_STATUS_KIND_GUARD_DAMAGE};
+use smash::lib::lua_const::{
+    COLLISION_KIND_MASK_HIT, FIGHTER_STATUS_KIND_GUARD, FIGHTER_STATUS_KIND_GUARD_DAMAGE,
+};
 use smash::ui2d::SmashPane;
 use std::sync::atomic::{AtomicBool, Ordering};
 use training_mod_consts::{FighterId, OnOff, MENU};
 use training_mod_sync::*;
 
-type ActiveFrame = (u64, f32);
+#[derive(Clone, Copy)]
+struct ActiveFrame {
+    motion: u64,
+    frame: f32,
+    hitting: bool,
+}
 static LAST_ACTIVE: RwLock<[Option<ActiveFrame>; 2]> = RwLock::new([None; 2]);
 static PENDING: AtomicBool = AtomicBool::new(false);
 static HISTORY: RwLock<History> = RwLock::new(History::EMPTY);
@@ -37,12 +44,21 @@ unsafe fn classify(
     if (0..8).any(|id| AttackModule::is_attack(fighter, id, false)) {
         // The attacker's hitbox can persist throughout hitlag even when
         // is_stop is false. Count the contact frame once, then show the freeze.
-        let active = (
-            MotionModule::motion_kind(fighter),
-            MotionModule::frame(fighter),
-        );
+        let active = ActiveFrame {
+            motion: MotionModule::motion_kind(fighter),
+            frame: MotionModule::frame(fighter),
+            hitting: AttackModule::is_infliction(fighter, *COLLISION_KIND_MASK_HIT),
+        };
         *previous = Some(active);
-        return if last == *previous {
+        // Direct hits can advance the motion fractionally while the collision
+        // is frozen. is_infliction only spans contact, unlike is_infliction_status.
+        let frozen = last.is_some_and(|prior| {
+            prior.motion == active.motion
+                && (prior.frame == active.frame
+                    || (prior.hitting && active.hitting)
+                    || StopModule::is_hit(fighter))
+        });
+        return if frozen {
             State::Stopped
         } else {
             State::Active
