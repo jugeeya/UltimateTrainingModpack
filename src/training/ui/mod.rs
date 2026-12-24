@@ -82,6 +82,7 @@ pub unsafe fn handle_draw(layout: *mut Layout, draw_info: u64, cmd_buffer: u64) 
         frame_counter::tick_real();
         input_log::draw(root_pane);
         display::draw(root_pane);
+        super::frame_meter::draw(root_pane);
         menu::draw(root_pane);
     }
 
