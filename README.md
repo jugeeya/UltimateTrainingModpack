@@ -260,7 +260,7 @@ Currently, hitboxes and grabboxes are supported. When visualization is active, o
 
 | Feature | Description | Options |
 |:---:|:---|:---|
-| Frame Meter | Show 60 gameplay frames for P1 (top) and CPU (bottom), newest on the right. Green means actionable, blue busy, red active fighter hitbox, yellow hitstun, purple shieldstun and white stopped. Gaps mark groups of ten. History holds after ten actionable frames together. Detached projectiles and grabs are not tracked as hitboxes. | Yes, No |
+| Frame Meter | Show 60 gameplay frames for P1 (top) and CPU (bottom), filling from left to right before scrolling. Green means actionable, blue busy, red active fighter hitbox, yellow hitstun, purple shieldstun and white stopped. Gaps mark groups of ten. History holds after ten actionable frames together. Detached projectiles and grabs are not tracked as hitboxes. | Yes, No |
 | Frame Advantage | Display the time difference between when the player is actionable and the CPU is actionable | Yes, No |
 | Hitbox Visualization | Should hitboxes be displayed, hiding other visual effects | Yes, No |
 | Input Delay | Frames to delay player inputs by | 0 to 10 frames (0.167 seconds) |

@@ -14,6 +14,7 @@ pub enum State {
 pub struct History {
     pub frames: [[State; 2]; WIDTH],
     idle: usize,
+    len: usize,
 }
 
 impl History {
@@ -21,6 +22,7 @@ impl History {
     pub const EMPTY: Self = Self {
         frames: [[State::Empty; 2]; WIDTH],
         idle: Self::HOLD,
+        len: 0,
     };
 
     pub fn push(&mut self, pair: [State; 2]) {
@@ -35,8 +37,12 @@ impl History {
             }
             self.idle = 0;
         }
-        self.frames.rotate_left(1);
-        self.frames[WIDTH - 1] = pair;
+        if self.len == WIDTH {
+            self.frames.rotate_left(1);
+        } else {
+            self.len += 1;
+        }
+        self.frames[self.len - 1] = pair;
     }
 }
 
@@ -53,10 +59,20 @@ mod tests {
         for _ in 0..100 {
             h.push([Ready; 2]);
         }
-        assert_eq!(h.frames[WIDTH - 11], [Active, Shieldstun]);
+        assert_eq!(h.frames[0], [Active, Shieldstun]);
         h.push([Ready, Busy]);
-        assert_eq!(h.frames[WIDTH - 2], [Empty; 2]);
-        assert_eq!(h.frames[WIDTH - 1], [Ready, Busy]);
+        assert_eq!(h.frames[1], [Empty; 2]);
+        assert_eq!(h.frames[0], [Ready, Busy]);
+    }
+
+    #[test]
+    fn fills_from_left_before_scrolling() {
+        let mut h = History::EMPTY;
+        h.push([Busy, Ready]);
+        h.push([Active, Shieldstun]);
+        assert_eq!(h.frames[0], [Busy, Ready]);
+        assert_eq!(h.frames[1], [Active, Shieldstun]);
+        assert_eq!(h.frames[2..], [[Empty; 2]; WIDTH - 2]);
     }
 
     #[test]
