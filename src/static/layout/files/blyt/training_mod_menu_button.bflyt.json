@@ -138,7 +138,8 @@
           "6",
           "7",
           "8",
-          "lra_reset"
+          "lra_reset",
+          "frame_meter"
         ]
       }
     },
@@ -8812,6 +8813,93 @@
             "unk2": false,
             "alpha_interpolation": false,
             "reserved_flags": 0
+          },
+          {
+            "name": "frame_meter",
+            "unknown_header_value": 134480384,
+            "black_color": {
+              "red": 0,
+              "green": 0,
+              "blue": 0,
+              "alpha": 0
+            },
+            "white_color": {
+              "red": 255,
+              "green": 255,
+              "blue": 255,
+              "alpha": 255
+            },
+            "texture_references": [
+              {
+                "texture_index": 92,
+                "wrap_flags": {
+                  "u": "Clamp",
+                  "v": "Repeat"
+                },
+                "filter_flags": {
+                  "minification": "Nearest",
+                  "magnification": "Linear"
+                }
+              }
+            ],
+            "texture_transforms": [
+              {
+                "translation": {
+                  "x": 0.0,
+                  "y": 0.0
+                },
+                "rotation": 0.0,
+                "scale": {
+                  "x": 1.0,
+                  "y": 1.0
+                }
+              },
+              {
+                "translation": {
+                  "x": 0.0,
+                  "y": 0.0
+                },
+                "rotation": 0.0,
+                "scale": {
+                  "x": 1.0,
+                  "y": 1.0
+                }
+              }
+            ],
+            "texture_coordinate_generators": [
+              {
+                "matrix": 0,
+                "source": 0,
+                "unknown": [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ]
+              }
+            ],
+            "tev_stages": [],
+            "alpha_compare": null,
+            "blend_mode": null,
+            "separate_blend_logic_mode": null,
+            "indirect_texture_transform": null,
+            "projection_texture_parameters": [],
+            "font_shadow_parameter": null,
+            "unk1": null,
+            "texture_only": false,
+            "unk2": false,
+            "alpha_interpolation": false,
+            "reserved_flags": 0
           }
         ]
       }
@@ -14310,7 +14398,7 @@
                               "unk2": false,
                               "unk3": false
                             },
-                            "name": "randomize_slots",
+                            "name": "save_slot_to_load",
                             "user_name": "",
                             "position": {
                               "x": 0.0,
@@ -17027,6 +17115,95 @@
                               "alpha": 255
                             },
                             "material_index": 96,
+                            "texture_coordinates": [
+                              [
+                                {
+                                  "x": 0.0,
+                                  "y": 0.0
+                                },
+                                {
+                                  "x": 1.0,
+                                  "y": 0.0
+                                },
+                                {
+                                  "x": 0.0,
+                                  "y": 1.0
+                                },
+                                {
+                                  "x": 1.0,
+                                  "y": 1.0
+                                }
+                              ]
+                            ]
+                          }
+                        }
+                      },
+                      {
+                        "Picture": {
+                          "pane": {
+                            "flags": {
+                              "is_visible": false,
+                              "transmits_alpha_to_children": false
+                            },
+                            "origin": {
+                              "x": "Center",
+                              "y": "Center",
+                              "parent_x": "Center",
+                              "parent_y": "Center"
+                            },
+                            "alpha": 255,
+                            "part_scaling": {
+                              "unk1": false,
+                              "unk2": false,
+                              "unk3": false
+                            },
+                            "name": "frame_meter",
+                            "user_name": "",
+                            "position": {
+                              "x": 0.0,
+                              "y": 0.0,
+                              "z": 0.0
+                            },
+                            "rotation": {
+                              "x": 0.0,
+                              "y": 0.0,
+                              "z": 0.0
+                            },
+                            "scale": {
+                              "x": 1.0,
+                              "y": 1.0
+                            },
+                            "size": {
+                              "x": 55.0,
+                              "y": 55.0
+                            }
+                          },
+                          "material": {
+                            "top_left_color": {
+                              "red": 255,
+                              "green": 255,
+                              "blue": 255,
+                              "alpha": 255
+                            },
+                            "top_right_color": {
+                              "red": 255,
+                              "green": 255,
+                              "blue": 255,
+                              "alpha": 255
+                            },
+                            "bottom_left_color": {
+                              "red": 255,
+                              "green": 255,
+                              "blue": 255,
+                              "alpha": 255
+                            },
+                            "bottom_right_color": {
+                              "red": 255,
+                              "green": 255,
+                              "blue": 255,
+                              "alpha": 255
+                            },
+                            "material_index": 97,
                             "texture_coordinates": [
                               [
                                 {
