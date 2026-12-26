@@ -15,10 +15,6 @@ use training_mod_sync::*;
 use training_mod_tui::SubMenuType::*;
 pub use training_mod_tui::*;
 
-fn frame_meter_default() -> OnOff {
-    OnOff::OFF
-}
-
 pub const TOGGLE_MAX: u8 = 5;
 
 #[repr(C)]
@@ -37,7 +33,6 @@ pub struct TrainingModpackMenu {
     pub fast_fall: BoolFlag,
     pub follow_up: Action,
     pub frame_advantage: OnOff,
-    #[serde(default = "frame_meter_default")]
     pub frame_meter: OnOff,
     pub full_hop: BoolFlag,
     pub hitbox_vis: OnOff,
@@ -133,7 +128,7 @@ pub static BASE_MENU: TrainingModpackMenu = TrainingModpackMenu {
     fast_fall: BoolFlag::FALSE,
     follow_up: Action::empty(),
     frame_advantage: OnOff::OFF,
-    frame_meter: OnOff::OFF,
+    frame_meter: OnOff::ON,
     full_hop: BoolFlag::TRUE,
     hitbox_vis: OnOff::OFF,
     input_display: InputDisplay::SMASH,
