@@ -1,5 +1,5 @@
 use skyline::nn::ui2d::ResColor;
-use smash::app::lua_bind::{CancelModule, WorkModule};
+use smash::app::lua_bind::{CancelModule, StatusModule, WorkModule};
 use smash::app::BattleObjectModuleAccessor;
 use smash::lib::lua_const::*;
 
@@ -23,12 +23,32 @@ static ELAPSED_FRAME_COUNTER_INDEX: LazyLock<usize> =
     LazyLock::new(|| frame_counter::register_counter(frame_counter::FrameCounterType::InGame));
 
 pub(super) unsafe fn is_actionable(module_accessor: *mut BattleObjectModuleAccessor) -> bool {
+    let status = StatusModule::status_kind(module_accessor);
+    if [
+        *FIGHTER_STATUS_KIND_DOWN_WAIT,
+        *FIGHTER_STATUS_KIND_DOWN_WAIT_CONTINUE,
+        *FIGHTER_STATUS_KIND_SLIP_WAIT,
+    ]
+    .contains(&status)
+        || (
+            // Snake dthrow
+            status == *FIGHTER_STATUS_KIND_LAY_DOWN
+                && WorkModule::get_int(
+                    module_accessor,
+                    *FIGHTER_STATUS_DOWN_WORK_INT_NO_ACTION_FRAME,
+                ) <= 0
+        )
+    {
+        return true;
+    }
+
     [
         FIGHTER_STATUS_TRANSITION_TERM_ID_CONT_ESCAPE_AIR, // Airdodge
         FIGHTER_STATUS_TRANSITION_TERM_ID_CONT_ATTACK_AIR, // Aerial
         FIGHTER_STATUS_TRANSITION_TERM_ID_CONT_GUARD_ON,   // Shield
         FIGHTER_STATUS_TRANSITION_TERM_ID_CONT_ESCAPE,     // Spotdodge/Roll
         FIGHTER_STATUS_TRANSITION_TERM_ID_DOWN_STAND,      // Neutral Getup from Tech/Slip
+        FIGHTER_STATUS_TRANSITION_TERM_ID_CONT_CLIFF_ATTACK, // Ledge attack
     ]
     .iter()
     .any(|actionable_transition| {

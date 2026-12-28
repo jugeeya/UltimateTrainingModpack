@@ -4182,6 +4182,40 @@
         "surface_dimension": "TwoD"
       },
       "user_data": []
+    },
+    {
+      "source_format": "png",
+      "name": "frame_meter",
+      "source": "textures/0166-frame_meter.png",
+      "info": {
+        "flags": 1,
+        "image_dimension": "TwoD",
+        "tile_mode": "BlockLinear",
+        "swizzle": 0,
+        "sample_count": 1,
+        "format": {
+          "raw": 6657
+        },
+        "gpu_access": 32,
+        "width": 256,
+        "height": 256,
+        "depth": 1,
+        "array_count": 1,
+        "texture_layout": {
+          "block_height_log2": 3,
+          "unknown": 0
+        },
+        "texture_layout2": 65543,
+        "image_alignment": 512,
+        "channels": [
+          "Red",
+          "Green",
+          "Blue",
+          "Alpha"
+        ],
+        "surface_dimension": "TwoD"
+      },
+      "user_data": []
     }
   ]
 }

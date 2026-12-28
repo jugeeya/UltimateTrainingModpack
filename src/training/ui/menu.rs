@@ -61,6 +61,15 @@ const BG_LEFT_SELECTED_WHITE_COLOR: ResColor = ResColor {
     a: 255,
 };
 
+const FRAME_METER_LEGEND_LABELS: [(&str, &str); 6] = [
+    ("FMLReady", "Actionable"),
+    ("FMLBusy", "Inactionable"),
+    ("FMLActive", "Hitbox active"),
+    ("FMLHitstun", "Hitstun"),
+    ("FMLShieldstun", "Shieldstun"),
+    ("FMLStopped", "Stopped"),
+];
+
 pub static VANILLA_MENU_ACTIVE: RwLock<bool> = RwLock::new(false);
 
 static GCC_BUTTON_MAPPING: LazyLock<HashMap<&'static str, u16>> = LazyLock::new(|| {
@@ -498,6 +507,26 @@ pub unsafe fn draw(root_pane: &Pane) {
     // Grabbing lock as read-only, essentially
     let mut app = lock_write(&QUICK_MENU_APP);
     // We don't really need to change anything, but get_before_selected requires &mut self
+
+    let show_frame_meter_legend = matches!(app.page, AppPage::SUBMENU | AppPage::TOGGLE)
+        && app.selected_submenu().id == "frame_meter";
+    root_pane
+        .find_pane_by_name_recursive_expect("FooterTxt")
+        .set_visible(!show_frame_meter_legend);
+    let legend = root_pane.find_pane_by_name_recursive_expect("FrameMeterLegend");
+    legend.set_visible(show_frame_meter_legend);
+    if show_frame_meter_legend {
+        legend
+            .find_pane_by_name_recursive_expect("FMLegendDesc")
+            .as_textbox()
+            .set_text_string(app.selected_submenu().help_text);
+        for (pane_name, label) in FRAME_METER_LEGEND_LABELS {
+            legend
+                .find_pane_by_name_recursive_expect(pane_name)
+                .as_textbox()
+                .set_text_string(label);
+        }
+    }
 
     let tab_titles = [
         app.tabs

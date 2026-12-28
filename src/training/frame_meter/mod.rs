@@ -12,7 +12,7 @@ use smash::lib::lua_const::{
     COLLISION_KIND_MASK_HIT, FIGHTER_INSTANCE_WORK_ID_INT_HIT_STOP_SLOW_FRAME,
     FIGHTER_STATUS_KIND_GUARD, FIGHTER_STATUS_KIND_GUARD_DAMAGE,
 };
-use smash::ui2d::SmashPane;
+use smash::ui2d::{SmashPane, SmashTextBox};
 use std::sync::atomic::{AtomicBool, Ordering};
 use training_mod_consts::{FighterId, OnOff, MENU};
 use training_mod_sync::*;
@@ -29,6 +29,9 @@ static HISTORY: RwLock<History> = RwLock::new(History::EMPTY);
 static LAST_DRAW: RwLock<Option<History>> = RwLock::new(None);
 static CELL_NAMES: LazyLock<Vec<String>> =
     LazyLock::new(|| (0..2 * WIDTH).map(|i| format!("FM{i}")).collect());
+static LABEL_NAMES: LazyLock<Vec<String>> =
+    LazyLock::new(|| (0..2 * WIDTH).map(|i| format!("FMN{i}")).collect());
+const DIGIT_TEXT: [&str; 10] = ["0", "1", "2", "3", "4", "5", "6", "7", "8", "9"];
 
 pub(super) fn reset() {
     PENDING.store(false, Ordering::Relaxed);
@@ -121,6 +124,13 @@ fn color(state: State) -> ResColor {
     ResColor { r, g, b, a: 255 }
 }
 
+fn digit_color(state: State) -> (u8, u8, u8) {
+    match state {
+        State::Busy | State::Shieldstun => (255, 255, 255),
+        _ => (0, 0, 0),
+    }
+}
+
 pub(super) unsafe fn draw(root: &Pane) {
     let Some(meter) = root.find_pane_by_name_recursive("FrameMeter") else {
         return;
@@ -150,6 +160,8 @@ pub(super) unsafe fn draw(root: &Pane) {
     let history = read(&HISTORY);
     let previous = lock_write(&LAST_DRAW).replace(history);
     let previous = previous.filter(|_| was_visible);
+    let digits = history.digits();
+    let previous_digits = previous.map(|last| last.digits());
     if let Some(back) = meter.find_pane_by_name_recursive("FMBack") {
         let material = &mut *back.as_picture().material;
         let black = ResColor {
@@ -163,16 +175,29 @@ pub(super) unsafe fn draw(root: &Pane) {
     }
     for (i, name) in CELL_NAMES.iter().enumerate() {
         let state = history.frames[i % WIDTH][i / WIDTH];
-        if previous
+        let state_unchanged = previous
             .as_ref()
-            .is_some_and(|last| last.frames[i % WIDTH][i / WIDTH] == state)
+            .is_some_and(|last| last.frames[i % WIDTH][i / WIDTH] == state);
+        if !state_unchanged {
+            if let Some(cell) = meter.find_pane_by_name_recursive(name) {
+                let material = &mut *cell.as_picture().material;
+                material.set_black_res_color(color(state));
+                material.set_white_res_color(color(state));
+            }
+        }
+        let digit = digits[i % WIDTH][i / WIDTH];
+        if state_unchanged
+            && previous_digits
+                .as_ref()
+                .is_some_and(|last| last[i % WIDTH][i / WIDTH] == digit)
         {
             continue;
         }
-        if let Some(cell) = meter.find_pane_by_name_recursive(name) {
-            let material = &mut *cell.as_picture().material;
-            material.set_black_res_color(color(state));
-            material.set_white_res_color(color(state));
+        if let Some(label) = meter.find_pane_by_name_recursive(&LABEL_NAMES[i]) {
+            let label = label.as_textbox();
+            label.set_text_string(digit.map_or("", |value| DIGIT_TEXT[value as usize]));
+            let (r, g, b) = digit_color(state);
+            label.set_color(r, g, b, 255);
         }
     }
 }
