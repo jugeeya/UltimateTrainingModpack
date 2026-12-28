@@ -11,7 +11,9 @@ use crate::input::{ButtonBitfield, ControllerStyle, MappedInputs, SomeController
 use crate::logging::*;
 use crate::training::frame_counter;
 
-use training_mod_consts::{create_app, InputControl, MenuJsonStruct, MENU_OPTIONS_PATH};
+use training_mod_consts::{
+    create_app, parse_menu_json, InputControl, MenuJsonStruct, MENU_OPTIONS_PATH,
+};
 use training_mod_sync::*;
 use training_mod_tui::AppPage;
 
@@ -29,17 +31,36 @@ pub fn load_from_file() {
     // With the switch default, it'll crash w/o a helpful error message
     info!("Checking for previous menu in {MENU_OPTIONS_PATH}...");
     if fs::metadata(MENU_OPTIONS_PATH).is_ok() {
-        match filesystem::read_json::<MenuJsonStruct>(MENU_OPTIONS_PATH) {
-            Ok(menu_conf_json) => {
-                assign(&MENU, menu_conf_json.menu);
-                assign(&DEFAULTS_MENU, menu_conf_json.defaults_menu);
-                info!("Previous menu found. Loading...");
+        match fs::read_to_string(MENU_OPTIONS_PATH) {
+            Ok(contents) => {
+                match parse_menu_json(
+                    &contents,
+                    MenuJsonStruct {
+                        menu: read(&MENU),
+                        defaults_menu: read(&DEFAULTS_MENU),
+                    },
+                ) {
+                    Ok((menu_conf_json, rejected)) => {
+                        for field in &rejected {
+                            warn!("Skipping invalid saved menu setting {field}");
+                        }
+                        assign(&MENU, menu_conf_json.menu);
+                        assign(&DEFAULTS_MENU, menu_conf_json.defaults_menu);
+                        info!("Previous menu found. Loading...");
+                        if !rejected.is_empty() {
+                            filesystem::write_json(MENU_OPTIONS_PATH, &menu_conf_json);
+                        }
+                    }
+                    Err(e) => {
+                        warn!("Previous menu found at {MENU_OPTIONS_PATH} but could not be loaded: {e}");
+                        info!("Deleting previous menu file so it can be recreated");
+                        if let Err(error) = fs::remove_file(MENU_OPTIONS_PATH) {
+                            warn!("Could not remove invalid menu file: {error}");
+                        }
+                    }
+                }
             }
-            Err(e) => {
-                warn!("Previous menu found at {MENU_OPTIONS_PATH} but could not be loaded: {e}");
-                info!("Deleting previous menu file so it can be recreated");
-                fs::remove_file(MENU_OPTIONS_PATH).expect("Could not remove invalid menu file!");
-            }
+            Err(error) => warn!("Could not read previous menu file: {error}"),
         }
     } else {
         info!("No previous menu file found.");
@@ -53,21 +74,27 @@ pub fn load_from_file() {
     );
 }
 
-pub fn set_menu_from_json(message: &str) {
-    let response = serde_json::from_str::<MenuJsonStruct>(message);
-    info!("Received menu message: {message}");
-    if let Ok(message_json) = response {
-        // Includes both MENU and DEFAULTS_MENU
-        assign(&MENU, message_json.menu);
-        assign(&DEFAULTS_MENU, message_json.defaults_menu);
-        filesystem::write_json(MENU_OPTIONS_PATH, &message_json);
-    } else {
-        skyline::error::show_error(
-            0x70,
-            "Could not parse the menu response!\nPlease send a screenshot of the details page to the developers.\n\0",
-            &format!("{message:#?}\0"),
-        );
+pub fn set_menu_from_json(message: &str) -> MenuJsonStruct {
+    let previous = MenuJsonStruct {
+        menu: read(&MENU),
+        defaults_menu: read(&DEFAULTS_MENU),
     };
+    info!("Received menu message: {message}");
+    match parse_menu_json(message, previous) {
+        Ok((settings, rejected)) => {
+            for field in rejected {
+                warn!("Skipping invalid menu response setting {field}");
+            }
+            assign(&MENU, settings.menu);
+            assign(&DEFAULTS_MENU, settings.defaults_menu);
+            filesystem::write_json(MENU_OPTIONS_PATH, &settings);
+            settings
+        }
+        Err(error) => {
+            warn!("Could not parse menu response: {error}");
+            previous
+        }
+    }
 }
 
 pub fn spawn_menu() {
@@ -194,10 +221,19 @@ pub unsafe fn handle_final_input_mapping(
                     frame_counter::start_counting(*MENU_CLOSE_FRAME_COUNTER);
                     assign(&QUICK_MENU_ACTIVE, false);
                     let menu_json = app.get_serialized_settings_with_defaults();
-                    set_menu_from_json(&menu_json);
+                    let settings = set_menu_from_json(&menu_json);
+                    app.update_all_from_json(
+                        &serde_json::to_string(&settings.menu).expect("Could not serialize MENU"),
+                    );
+                    app.serialized_default_settings =
+                        serde_json::to_string(&settings.defaults_menu)
+                            .expect("Could not serialize DEFAULTS_MENU");
 
                     let mut event_queue_lock = lock_write(&EVENT_QUEUE);
-                    (*event_queue_lock).push(Event::menu_open(menu_json));
+                    (*event_queue_lock).push(Event::menu_open(
+                        serde_json::to_string(&settings)
+                            .expect("Could not serialize menu settings"),
+                    ));
                     drop(event_queue_lock);
                 }
             });

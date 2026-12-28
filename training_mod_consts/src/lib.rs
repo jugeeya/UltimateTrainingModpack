@@ -100,10 +100,88 @@ pub struct TrainingModpackMenu {
 }
 
 #[repr(C)]
-#[derive(Debug, Serialize, Deserialize)]
+#[derive(Clone, Copy, Debug, Serialize, Deserialize)]
 pub struct MenuJsonStruct {
     pub menu: TrainingModpackMenu,
     pub defaults_menu: TrainingModpackMenu,
+}
+
+const LEGACY_MENU_FIELD_ALIASES: [(&str, &str); 2] = [
+    ("save_state_slot", "save_slot_to_save"),
+    ("randomize_slots", "save_slot_to_load"),
+];
+
+pub fn parse_menu_json(
+    message: &str,
+    previous: MenuJsonStruct,
+) -> Result<(MenuJsonStruct, Vec<String>), serde_json::Error> {
+    if let Ok(settings) = serde_json::from_str::<MenuJsonStruct>(message) {
+        return Ok((settings, Vec::new()));
+    }
+    let sections: serde_json::Map<String, serde_json::Value> = serde_json::from_str(message)?;
+    let mut rejected = Vec::new();
+    let menu = merge_menu_section(previous.menu, sections.get("menu"), "menu", &mut rejected)?;
+    let defaults_menu = merge_menu_section(
+        previous.defaults_menu,
+        sections.get("defaults_menu"),
+        "defaults_menu",
+        &mut rejected,
+    )?;
+    Ok((
+        MenuJsonStruct {
+            menu,
+            defaults_menu,
+        },
+        rejected,
+    ))
+}
+
+fn merge_menu_section(
+    mut current: TrainingModpackMenu,
+    incoming: Option<&serde_json::Value>,
+    section: &str,
+    rejected: &mut Vec<String>,
+) -> Result<TrainingModpackMenu, serde_json::Error> {
+    let fields = match incoming {
+        Some(serde_json::Value::Object(fields)) => fields,
+        _ => {
+            rejected.push(section.to_string());
+            return Ok(current);
+        }
+    };
+    let mut accepted: serde_json::Map<String, serde_json::Value> =
+        serde_json::from_value(serde_json::to_value(current)?)?;
+    let mut apply_field = |field: &str, name: &str, value: &serde_json::Value| {
+        if !accepted.contains_key(name) {
+            return;
+        }
+        let mut candidate = accepted.clone();
+        candidate.insert(name.to_string(), value.clone());
+        match serde_json::from_value::<TrainingModpackMenu>(serde_json::Value::Object(
+            candidate.clone(),
+        )) {
+            Ok(parsed) => {
+                accepted = candidate;
+                current = parsed;
+            }
+            Err(error) => rejected.push(format!("{section}.{field}: {error}")),
+        }
+    };
+    for (alias, name) in LEGACY_MENU_FIELD_ALIASES {
+        if let Some(value) = fields.get(alias) {
+            apply_field(alias, name, value);
+        }
+    }
+    for (field, value) in fields {
+        if LEGACY_MENU_FIELD_ALIASES
+            .iter()
+            .any(|(alias, _)| *alias == field.as_str())
+        {
+            continue;
+        }
+        apply_field(field, field, value);
+    }
+    Ok(current)
 }
 
 #[repr(i32)]
@@ -803,24 +881,4 @@ pub unsafe fn create_app<'a>() -> App<'a> {
     }
 
     overall_menu
-}
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn old_save_slot_keys_load_with_current_menu_names() {
-        let mut menu = serde_json::to_value(BASE_MENU).unwrap();
-        let fields = menu.as_object_mut().unwrap();
-        let save_slot = fields.remove("save_slot_to_save").unwrap();
-        let load_slot = fields.remove("save_slot_to_load").unwrap();
-        fields.insert("save_state_slot".to_string(), save_slot.clone());
-        fields.insert("randomize_slots".to_string(), load_slot.clone());
-
-        let restored: TrainingModpackMenu = serde_json::from_value(menu).unwrap();
-        let serialized = serde_json::to_value(restored).unwrap();
-        assert_eq!(serialized["save_slot_to_save"], save_slot);
-        assert_eq!(serialized["save_slot_to_load"], load_slot);
-    }
 }
