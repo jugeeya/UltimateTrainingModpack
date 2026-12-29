@@ -177,9 +177,22 @@ pub unsafe fn is_enable_transition_term(
         return None;
     }
 
-    // Disallow the default cliff-climb if we are waiting or we didn't get up during a recording
     let ledge_case = read(&LEDGE_CASE);
     let ledge_delay = read(&LEDGE_DELAY);
+    // Allow cliff-climb during playback only when the recording actually inputs the stick.
+    // Doesn't allow the training mode automatic getup, which doesn't do a stick input
+    if term == *FIGHTER_STATUS_TRANSITION_TERM_ID_CONT_CLIFF_CLIMB
+        && input_record::is_playback()
+        && ControlModule::get_stick_x(_module_accessor) * PostureModule::lr(_module_accessor)
+            >= WorkModule::get_param_float(
+                _module_accessor,
+                smash::hash40("common"),
+                smash::hash40("cliff_climb_stick"),
+            )
+    {
+        return None;
+    }
+    // Disallow the default cliff-climb if we are waiting or we didn't get up during a recording
     if term == *FIGHTER_STATUS_TRANSITION_TERM_ID_CONT_CLIFF_CLIMB
         && ((ledge_case == LedgeOption::WAIT
             || frame_counter::get_frame_count(*LEDGE_DELAY_COUNTER) < ledge_delay)
