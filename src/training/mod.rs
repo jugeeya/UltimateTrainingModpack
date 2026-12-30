@@ -29,6 +29,7 @@ pub mod combo;
 pub mod crouch;
 pub mod directional_influence;
 pub mod frame_counter;
+mod frame_meter;
 pub mod ledge;
 pub mod sdi;
 pub mod shield;
@@ -162,6 +163,7 @@ fn once_per_frame_per_fighter(module_accessor: &mut BattleObjectModuleAccessor, 
             tech::hide_tech();
         }
 
+        frame_meter::begin_frame(module_accessor, was_loading);
         combo::once_per_frame(module_accessor);
         hitbox_visualizer::once_per_frame(module_accessor);
         if !was_loading {

@@ -33,6 +33,7 @@ pub struct TrainingModpackMenu {
     pub fast_fall: BoolFlag,
     pub follow_up: Action,
     pub frame_advantage: OnOff,
+    pub frame_meter: OnOff,
     pub full_hop: BoolFlag,
     pub hitbox_vis: OnOff,
     pub input_display: InputDisplay,
@@ -205,6 +206,7 @@ pub static BASE_MENU: TrainingModpackMenu = TrainingModpackMenu {
     fast_fall: BoolFlag::FALSE,
     follow_up: Action::empty(),
     frame_advantage: OnOff::OFF,
+    frame_meter: OnOff::ON,
     full_hop: BoolFlag::TRUE,
     hitbox_vis: OnOff::OFF,
     input_display: InputDisplay::SMASH,
@@ -811,7 +813,20 @@ pub unsafe fn create_app<'a>() -> App<'a> {
 
     // Miscellaneous Tab
     let mut misc_tab_submenus: Vec<SubMenu> = Vec::new();
-    misc_tab_submenus.push(OnOff::to_submenu("Frame Advantage", "frame_advantage", "Display the time difference between when the player is actionable and the CPU is actionable\nNote that the CPU must not be mashing any options.", ToggleSingle, false));
+    misc_tab_submenus.push(OnOff::to_submenu(
+        "Frame Meter",
+        "frame_meter",
+        "Display detailed frame data", // There's an additional legend in the help text for this submenu
+        ToggleSingle, 
+        false
+    ));
+    misc_tab_submenus.push(OnOff::to_submenu(
+        "Frame Advantage", 
+        "frame_advantage", 
+        "Display the time difference between when the player is actionable and the CPU is actionable\nNote that the CPU must not be mashing any options.", 
+        ToggleSingle, 
+        false
+    ));
     misc_tab_submenus.push(OnOff::to_submenu(
         "Hitbox Visualization",
         "hitbox_vis",
